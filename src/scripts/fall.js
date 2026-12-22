@@ -18,17 +18,18 @@ export const initFall = () => {
     (entries) => {
       let queue = 0;
       for (const { isIntersecting, target, boundingClientRect } of entries) {
-        // То, что осталось выше экрана (переход по якорю), показываем без ожидания
-        if (!isIntersecting && boundingClientRect.bottom > 0) continue;
+        if (!isIntersecting) continue;
         seen.unobserve(target);
         if (target.hasAttribute('data-fall-group')) $$('[data-fall]', target).forEach(land);
         else {
-          target.style.setProperty('--i', queue++);
+          // Блоки выше экрана в очередь не ставим, чтобы не задерживать видимые
+          target.style.setProperty('--i', boundingClientRect.bottom < 0 ? 0 : queue++);
           land(target);
         }
       }
     },
-    { rootMargin: '0px 0px -8% 0px' },
+    // Верхней границы нет: блок считается увиденным, даже если мимо него пролистнули рывком
+    { rootMargin: '1000000px 0px -8% 0px' },
   );
 
   $$('[data-fall-group]').forEach((el) => seen.observe(el));
