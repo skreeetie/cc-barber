@@ -1,0 +1,72 @@
+---
+import { Picture } from 'astro:assets';
+import { works } from '../data/works.js';
+import Icon from './Icon.astro';
+const images = import.meta.glob<{ default: ImageMetadata }>('../assets/works/*.jpg', { eager: true });
+---
+<section class="works section" id="works" aria-labelledby="works-title" data-slider>
+  <div class="wrap works__head">
+    <h2 class="title" id="works-title" data-fall>Работы</h2>
+    <p class="lead" data-fall>Под каждым фото написано, что сказать мастеру, чтобы получить такую же стрижку.</p>
+  </div>
+
+  <ul class="track works__track" data-track data-fall-group tabindex="0" aria-label="Фотографии работ, листаются вбок">
+    {works.map((w, i) => (
+      <li class:list={['work', w.wide && 'work--wide']} data-slide data-fall style={`--i:${Math.min(i, 4)}`}>
+        <figure>
+          <div class="work__photo">
+            <Picture src={images[`../assets/works/${w.id}.jpg`].default} formats={['avif', 'webp']} widths={w.wide ? [480, 800, 1200, 1600] : [320, 640, 960]} sizes={w.wide ? '(min-width: 960px) 800px, 600px' : '(min-width: 960px) 432px, 288px'} quality={62} loading="lazy" alt={w.alt} style={w.focus && `object-position:${w.focus}`} draggable="false" />
+          </div>
+          <figcaption>
+            <h3>{w.title}</h3>
+            <p>{w.ask}</p>
+          </figcaption>
+        </figure>
+        <button class="work__want" type="button" data-want={w.service} data-want-title={w.title}><Icon name="plus" /><span>Хочу так же</span></button>
+      </li>
+    ))}
+  </ul>
+
+  <div class="wrap">
+    <div class="pager" data-fall>
+      <p class="pager__count" aria-live="polite" aria-atomic="true"><span class="sr-only">Фото </span><span data-current>1</span><i aria-hidden="true"> / </i><span class="sr-only"> из </span><i>{works.length}</i></p>
+      <div class="pager__bar" aria-hidden="true"><span></span></div>
+      <button class="arrow arrow--prev" type="button" data-prev aria-label="Предыдущее фото" aria-disabled="true"><Icon name="prev" /></button>
+      <button class="arrow arrow--next" type="button" data-next aria-label="Следующее фото"><Icon name="next" /></button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .works { overflow: hidden; }
+  .works__head { display: grid; gap: 24px; margin-bottom: 40px; }
+  .works__track { gap: 16px; padding-inline: max(var(--gutter), calc((100vw - 1680px) / 2 + var(--gutter))); scroll-padding-inline: max(var(--gutter), calc((100vw - 1680px) / 2 + var(--gutter))); margin-bottom: 32px; }
+  .works__track:focus-visible { outline-offset: -3px; }
+
+  .work { width: min(288px, 76vw); display: flex; flex-direction: column; }
+  .work figure { flex: 1; }
+  .work__photo { overflow: hidden; height: 384px; border-radius: var(--radius); background: var(--coal); }
+  .work__photo :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--slide); }
+  .work figcaption { padding-top: 16px; }
+  .work h3 { font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -0.02em; }
+  .work p { margin-top: 8px; color: var(--ash); max-width: 34ch; text-wrap: pretty; }
+
+  .work__want { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-top: 8px; padding-block: 8px; min-height: 48px; font-weight: 700; color: var(--blue); transition: color 0.2s; }
+  .work__want :global(svg) { width: 24px; height: 24px; transition: transform 0.48s var(--slide); }
+  .work__want:active { transform: scale(0.97); }
+  .work__want:global(.is-chosen) :global(svg) { transform: rotate(45deg) scale(0); }
+  @media (hover: hover) {
+    .work:hover .work__photo :global(img) { transform: scale(1.04); }
+    .work__want:hover { color: var(--chalk); }
+    .work__want:hover :global(svg) { transform: rotate(180deg); }
+  }
+
+  @media (min-width: 960px) {
+    .works__head { grid-template-columns: 1fr 1fr; align-items: end; margin-bottom: 64px; }
+    .works__head .lead { justify-self: end; }
+    .works__track { gap: 24px; margin-bottom: 40px; cursor: grab; }
+    .work { width: 408px; }
+    .work--wide { width: 720px; }
+    .work__photo { height: 544px; }
+  }
+</style>

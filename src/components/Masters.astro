@@ -1,0 +1,124 @@
+---
+import { Picture } from 'astro:assets';
+import { masters } from '../data/masters.js';
+import { plural, rating } from '../lib/format.js';
+import Icon from './Icon.astro';
+import Stars from './Stars.astro';
+const images = import.meta.glob<{ default: ImageMetadata }>('../assets/masters/*.jpg', { eager: true });
+const photo = (id: string) => images[`../assets/masters/${id}.jpg`].default;
+---
+<section class="masters section" id="masters" aria-labelledby="masters-title" data-slider data-slider-pages>
+  <div class="wrap">
+    <h2 class="title masters__title" id="masters-title" data-fall>Мастера</h2>
+
+    <div class="stage" data-fall>
+      <ul class="track stage__track" data-track tabindex="0" aria-label="Мастера, листаются вбок">
+        {masters.map((m, i) => (
+          <li class:list={['master', i === 0 && 'is-active']} data-slide>
+            <div class="master__photo">
+              <Picture src={photo(m.id)} formats={['avif', 'webp']} widths={[400, 700, 1000, 1200]} sizes="(min-width: 960px) 40vw, 90vw" quality={62} loading="lazy" alt={`${m.name}, мастер`} draggable="false" />
+            </div>
+            <div class="master__info">
+              <h3>{m.name}</h3>
+              <p class="master__skill">{m.skill}. Стрижёт с {m.since} года.</p>
+              <div class="master__score">
+                <strong>{rating(m.rating)}</strong>
+                <span><span class="sr-only">из 5</span><Stars value={m.rating} /><br />{m.votes} {plural(m.votes, ['оценка', 'оценки', 'оценок'])}</span>
+              </div>
+              <blockquote class="master__review"><p>«{m.review}»</p><footer>{m.by}, гость</footer></blockquote>
+              <button class="btn master__book" type="button" data-pick-master={m.id}>Записаться к {m.dative}</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="faces" data-fall>
+      <div class="faces__list" role="group" aria-label="Выбор мастера">
+        {masters.map((m, i) => (
+          <button type="button" class="face" data-goto={i} aria-current={i === 0 ? 'true' : 'false'}>
+            <span class="face__photo"><Picture src={photo(m.id)} formats={['avif', 'webp']} widths={[112, 224]} sizes="96px" quality={60} loading="lazy" alt="" /></span>
+            <span class="face__name">{m.name.split(' ')[0]}</span>
+            <span class="face__rating"><span class="sr-only">оценка </span>{rating(m.rating)}</span>
+          </button>
+        ))}
+      </div>
+      <div class="faces__arrows">
+        <button class="arrow arrow--prev" type="button" data-prev aria-label="Предыдущий мастер" aria-disabled="true"><Icon name="prev" /></button>
+        <button class="arrow arrow--next" type="button" data-next aria-label="Следующий мастер"><Icon name="next" /></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .masters { background: var(--coal); }
+  .masters__title { margin-bottom: 40px; }
+  .stage { overflow: hidden; }
+  .stage__track { gap: 24px; }
+  .stage__track:focus-visible { outline-offset: -3px; }
+
+  .master { width: 100%; display: grid; gap: 24px; scroll-snap-stop: always; align-content: start; }
+  .master__photo { overflow: hidden; aspect-ratio: 1; border-radius: var(--radius); background: var(--ink); }
+  .master__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; transform: scale(1.12); transition: transform 1.2s var(--slide); }
+  .master.is-active .master__photo :global(img) { transform: none; }
+  .master h3 { font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.04em; text-transform: uppercase; }
+  .master__skill { color: var(--ash); text-wrap: pretty; }
+  .master__score { display: flex; align-items: center; gap: 16px; margin-top: 24px; color: var(--ash); }
+  .master__score strong { font-size: 64px; line-height: 64px; font-weight: 800; letter-spacing: -0.05em; color: var(--chalk); }
+  .master__review { margin-top: 24px; }
+  .master__review p { font-size: 18px; line-height: 32px; text-wrap: pretty; }
+  .master__review footer { margin-top: 8px; color: var(--ash); }
+  .master__book { width: 100%; margin-top: 24px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .master__info > * { transition: transform 0.64s var(--slide), opacity 0.4s; }
+    .js .master:not(.is-active) .master__info > * { transform: translateX(48px); opacity: 0; }
+    .master.is-active .master__info > :nth-child(2) { transition-delay: 0.06s; }
+    .master.is-active .master__info > :nth-child(3) { transition-delay: 0.12s; }
+    .master.is-active .master__info > :nth-child(4) { transition-delay: 0.18s; }
+  }
+
+  .faces { margin-top: 32px; }
+  .faces__list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .faces__arrows { display: none; gap: 8px; }
+  .face { display: grid; min-width: 0; text-align: left; transition: transform 0.2s var(--press); }
+  .face:active { transform: scale(0.96); }
+  .face__photo { position: relative; overflow: hidden; aspect-ratio: 1; border-radius: var(--radius); background: var(--ink); }
+  .face__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; opacity: 0.4; transition: opacity 0.32s, transform 0.64s var(--slide); }
+  .face__photo::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: var(--blue); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.48s var(--slide); }
+  .face[aria-current='true'] .face__photo :global(img) { opacity: 1; }
+  .face[aria-current='true'] .face__photo::after { transform: none; }
+  .face__name { margin-top: 8px; font-weight: 700; font-size: 14px; color: var(--ash); transition: color 0.2s; }
+  .face[aria-current='true'] .face__name { color: var(--chalk); }
+  .face__rating { font-size: 14px; color: var(--ash); font-feature-settings: 'tnum'; }
+  @media (hover: hover) {
+    .face:hover .face__photo :global(img) { opacity: 1; transform: scale(1.08); }
+    .face:hover .face__name { color: var(--chalk); }
+  }
+
+  @media (min-width: 720px) {
+    .master { grid-template-columns: 5fr 6fr; gap: 40px; }
+    .master__photo { aspect-ratio: 4 / 5; }
+    .master__info { display: flex; flex-direction: column; }
+    .master__review { margin-bottom: 32px; }
+    .master__book { width: auto; align-self: flex-start; margin-top: auto; }
+    .faces { display: flex; align-items: flex-start; justify-content: space-between; gap: 40px; }
+    .faces__list { grid-template-columns: repeat(5, 96px); gap: 16px; }
+    .faces__arrows { display: flex; }
+    .face__name, .face__rating { font-size: 16px; }
+  }
+  @media (min-width: 1200px) {
+    .masters__title { margin-bottom: 64px; }
+    .master { gap: 80px; grid-template-columns: 1fr 1fr; }
+    .master__photo { aspect-ratio: auto; height: min(720px, 80svh); }
+    .master h3 { font-size: 64px; line-height: 64px; }
+    .master__skill { margin-top: 16px; font-size: 20px; line-height: 32px; }
+    .master__score { margin-top: 48px; }
+    .master__score strong { font-size: 128px; line-height: 112px; }
+    .master__score { gap: 24px; }
+    .master__review { margin-top: 48px; max-width: 560px; }
+    .master__review p { font-size: 24px; line-height: 40px; }
+    .faces { margin-top: 40px; }
+  }
+</style>

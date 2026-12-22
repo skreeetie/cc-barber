@@ -1,0 +1,144 @@
+---
+import map from '../data/map.json';
+import { site } from '../data/site.js';
+import Icon from './Icon.astro';
+import logo from '../data/logo.json';
+
+const { lat, lon } = site.geo;
+const links = [
+  ['Яндекс Карты', `https://yandex.ru/maps/?rtext=~${lat},${lon}&rtt=mt&z=16`],
+  ['2ГИС', `https://2gis.ru/moscow/geo/${lon},${lat}`],
+];
+const ways = [
+  {
+    id: 'walk', tab: 'От метро', title: '«Курская», 10 минут пешком',
+    // видимая область карты: x, y, ширина, высота в метрах
+    view: '-330 -230 680 420',
+    steps: [
+      'Выйдите через выход 1 и перейдите Садовое кольцо по подземному переходу.',
+      'Поверните направо и пройдите вдоль кольца 200 метров.',
+      'Поверните налево, в Большой Казённый переулок, и идите до его конца.',
+      'Поверните направо, в Лялин переулок, и дойдите до Покровки. Мы на углу.',
+    ],
+  },
+  {
+    id: 'car', tab: 'На машине', title: 'Заезд с Покровских Ворот',
+    view: '-660 -230 560 420',
+    steps: ['Движение по Покровке одностороннее, в сторону Садового кольца. Заезжайте с Бульварного.', 'Через 400 метров барбершоп будет справа, на углу с Лялиным переулком.', 'Парковка вдоль улицы и в переулках городская, платная.'],
+  },
+];
+const labels: [string, number, number, number][] = [
+  ['Покровка', -150, -248, -45], ['Покровка', -424, 34, -18], ['Лялин пер.', -128, 142, 73],
+  ['Большой Казённый пер.', 34, -52, -13], ['Земляной Вал', 180, -156, 85], ['Покровский бульвар', -536, 162, 64],
+];
+---
+<section class="route section" id="route" aria-labelledby="route-title">
+  <div class="wrap"><h2 class="title route__title" id="route-title" data-fall>Как добраться</h2></div>
+
+  <div class="route__body" data-route>
+    <div class="map" data-fall>
+      <svg class="map__svg" viewBox={ways[0].view} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Схема: ${site.address}, рядом с перекрёстком Покровки и Лялина переулка`} data-map>
+        <use href="/map/base.svg#base" />
+        {labels.map(([t, x, y, a]) => <text class="map__street" transform={`translate(${x} ${y}) rotate(${a})`}>{t}</text>)}
+        <path class="map__route" d={map.walk} pathLength="1" data-path="walk" />
+        <path class="map__route" d={map.car} pathLength="1" data-path="car" />
+        <g class="map__metro" transform={`translate(${map.walkStart.join(' ')})`} data-mark="walk"><circle r="12" /><text x="-40" y="40">Курская, выход 1</text></g>
+        <g class="map__metro" transform={`translate(${map.carStart.join(' ')})`} data-mark="car"><circle r="12" /><text x="48" y="-32">Покровские Ворота</text></g>
+        <g transform={`translate(${map.shop.join(' ')})`}><g class="map__shop" data-pin>
+          <circle r="32" />
+          <path transform="translate(-24 -24) scale(0.24)" d={logo.locks.join('')} />
+        </g></g>
+      </svg>
+      <p class="map__credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+    </div>
+
+    <div class="way wrap">
+      <div class="way__card" data-fall>
+        <div class="way__address">
+          <p>{site.city}, {site.address}</p>
+          <button class="copy" type="button" data-copy={`${site.city}, ${site.address}`}><Icon name="copy" /><span aria-live="polite" data-copy-text>Скопировать</span></button>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Способ добраться">
+          {ways.map((w, i) => <button type="button" role="tab" id={`tab-${w.id}`} aria-controls={`way-${w.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-way={w.id} data-view={w.view}>{w.tab}</button>)}
+          <span class="tabs__thumb" aria-hidden="true"></span>
+        </div>
+        <div class="way__panels">
+          {ways.map((w, i) => (
+            <div role="tabpanel" id={`way-${w.id}`} aria-labelledby={`tab-${w.id}`} class:list={['way__panel', i === 0 && 'is-on']} inert={i !== 0}>
+              <h3>{w.title}</h3>
+              <ol>{w.steps.map((s) => <li>{s}</li>)}</ol>
+            </div>
+          ))}
+        </div>
+        <div class="way__links">
+          {links.map(([t, href], i) => <a class:list={['btn', i && 'btn--line']} href={href} target="_blank" rel="noopener">{t}</a>)}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .route { padding-bottom: 0; }
+  .route__title { margin-bottom: 40px; }
+  .route__body { position: relative; }
+
+  .map { position: relative; height: 400px; overflow: hidden; background: #1a1b1c; }
+  .map__svg { width: 100%; height: 100%; overflow: visible; }
+  .map text { font-weight: 600; font-size: 20px; letter-spacing: -0.01em; text-anchor: middle; dominant-baseline: middle; }
+  .map__street { fill: #b4b7ba; paint-order: stroke; stroke: #1a1b1c; stroke-width: 6px; stroke-linejoin: round; }
+  .map__route { fill: none; stroke: var(--blue); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; transition: stroke-dashoffset 0.32s var(--press); }
+  .map__route:global(.is-on) { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s 0.24s cubic-bezier(0.5, 0, 0.2, 1); }
+  .map__metro { transition: opacity 0.32s; opacity: 0; }
+  .map__metro:global(.is-on) { opacity: 1; }
+  .map__metro circle { fill: var(--chalk); stroke: #1a1b1c; stroke-width: 6; }
+  .map__metro text { fill: var(--chalk); font-weight: 700; paint-order: stroke; stroke: #1a1b1c; stroke-width: 6px; stroke-linejoin: round; }
+  .map__shop circle { fill: var(--ink); }
+  .map__shop path { fill: var(--blue); }
+  .map__credit { position: absolute; right: 8px; bottom: 0; font-size: 12px; color: var(--ash); padding: 0 8px; background: #1a1b1c; }
+  .map__credit a:hover { color: var(--chalk); }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .map__shop:not(:global(.is-on)) { opacity: 0; }
+    .map__shop:global(.is-on) { --from: -240px; animation: drop 0.8s 0.4s var(--fall) backwards, show 0.1s 0.4s backwards; }
+  }
+
+  .way { padding-block: 40px var(--section); overflow-x: clip; }
+  .way__address { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin-bottom: 24px; }
+  .way__address p { font-size: 20px; line-height: 32px; font-weight: 800; letter-spacing: -0.02em; }
+  .copy { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; color: var(--ash); font-weight: 600; transition: color 0.2s, transform 0.2s var(--press); }
+  .copy :global(svg) { width: 24px; height: 24px; transition: transform 0.4s var(--slide); }
+  .copy:active { transform: scale(0.96); }
+  .copy:global(.is-done) { color: var(--blue); }
+  @media (hover: hover) { .copy:hover { color: var(--chalk); } .copy:hover :global(svg) { transform: translate(2px, -2px); } }
+
+  .tabs { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; background: var(--coal); border-radius: var(--radius); }
+  .tabs button { min-height: 56px; padding: 16px; text-align: center; font-weight: 700; color: var(--ash); transition: color 0.24s; }
+  .tabs button[aria-selected='true'] { color: var(--ink); }
+  .tabs__thumb { position: absolute; z-index: -1; inset: 0 50% 0 0; background: var(--chalk); border-radius: var(--radius); transition: transform 0.48s var(--slide); }
+  .tabs:has(button:nth-child(2)[aria-selected='true']) .tabs__thumb { transform: translateX(100%); }
+  @media (hover: hover) { .tabs button[aria-selected='false']:hover { color: var(--chalk); } }
+
+  .way__panels { display: grid; margin-top: 24px; }
+  .way__panel { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateX(32px); transition: opacity 0.2s, transform 0.48s var(--slide), visibility 0s 0.2s; }
+  .way__panel:global(.is-on) { opacity: 1; visibility: visible; transform: none; transition-delay: 0.08s, 0.08s, 0s; }
+  .way h3 { font-size: 24px; line-height: 32px; font-weight: 800; letter-spacing: -0.03em; }
+  .way ol { counter-reset: step; margin-top: 16px; display: grid; gap: 16px; }
+  .way li { counter-increment: step; display: grid; grid-template-columns: 24px 1fr; gap: 8px; color: #d0d2d4; text-wrap: pretty; }
+  .way li::before { content: counter(step); font-weight: 800; color: var(--blue); }
+  .way__links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 32px; }
+  .way__links .btn { padding-inline: 16px; }
+
+  @media (min-width: 720px) {
+    .map { height: 560px; }
+    .map text { font-size: 14px; }
+    .map__route { stroke-width: 6; }
+  }
+  @media (min-width: 1200px) {
+    .route__title { margin-bottom: 64px; }
+    .map { height: 760px; }
+    /* Карточка лежит слева, поэтому маршрут прижат к правому краю */
+    .map__svg { position: absolute; left: 520px; width: calc(100% - 584px); }
+    .way { position: absolute; inset: 0; display: flex; align-items: center; padding-block: 0; pointer-events: none; }
+    .way__card { width: 448px; padding: 32px; background: var(--ink); border-radius: var(--radius); pointer-events: auto; }
+  }
+</style>

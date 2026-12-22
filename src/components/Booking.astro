@@ -1,0 +1,250 @@
+---
+import { serviceGroups } from '../data/services.js';
+import { masters } from '../data/masters.js';
+import { site } from '../data/site.js';
+import { parts } from '../lib/booking.js';
+import { rub } from '../lib/format.js';
+import Icon from './Icon.astro';
+import Whorl from './Whorl.astro';
+---
+<section class="booking section" id="booking" aria-labelledby="booking-title">
+  <div class="wrap booking__grid">
+    <div class="booking__side">
+      <h2 class="title" id="booking-title" data-fall>Запись по&nbsp;почте</h2>
+      <p class="booking__hint" data-fall>Оставьте заявку. В рабочие часы ответим письмом в течение часа: назовём точное время и имя мастера.</p>
+      <p class="booking__hint booking__hint--call" data-fall>Нужно сегодня? Быстрее позвонить:<br /><a class="link" href={site.phone.href}>{site.phone.label}</a></p>
+    </div>
+
+    <div class="booking__main" data-booking>
+      <form class="form" action="/api/booking" method="post" novalidate data-form data-email={site.email}>
+        <div class="field" data-field="services" data-fall>
+          <button class="picker" type="button" data-picker aria-expanded="false" aria-controls="picker-list" aria-describedby="err-services">
+            <span class="picker__label">Услуги</span>
+            <span class="picker__value" data-picker-value>Выберите из списка</span>
+            <Icon name="chevron" />
+          </button>
+          <div class="picker__drop" id="picker-list" inert>
+            <div>
+              {serviceGroups.map((g) => g.items.map((s) => (
+                <label class="pick">
+                  <input type="checkbox" class="sr-only" name="services" value={s.id} data-service />
+                  <span class="box" aria-hidden="true"></span>
+                  <span>{s.title}</span>
+                  <b>{rub(s.price)}</b>
+                </label>
+              )))}
+            </div>
+          </div>
+          <p class="error" id="err-services" data-error></p>
+        </div>
+
+        <fieldset class="field" data-field="master" data-fall>
+          <legend>Мастер</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" class="sr-only" name="master" value="any" checked /><span>Любой</span></label>
+            {masters.map((m) => <label class="chip"><input type="radio" class="sr-only" name="master" value={m.id} /><span>{m.name.split(' ')[0]}</span></label>)}
+          </div>
+        </fieldset>
+
+        <fieldset class="field" data-field="date" aria-describedby="err-date" data-fall>
+          <legend>День</legend>
+          <div class="days" data-days><noscript>Чтобы выбрать день, включите JavaScript или напишите нам на {site.email}.</noscript></div>
+          <p class="error" id="err-date" data-error></p>
+        </fieldset>
+
+        <fieldset class="field" data-field="part" aria-describedby="err-part" data-fall>
+          <legend>Время</legend>
+          <div class="chips chips--third">
+            {parts.map((p) => (
+              <label class="chip chip--tall"><input type="radio" class="sr-only" name="part" value={p.id} data-part /><span>{p.title}<small data-part-hours>{p.from}–{p.to}</small></span></label>
+            ))}
+          </div>
+          <p class="error" id="err-part" data-error></p>
+        </fieldset>
+
+        <div class="form__row" data-fall>
+          <div class="field" data-field="name">
+            <label for="f-name">Имя</label>
+            <div class="input"><input id="f-name" name="name" type="text" autocomplete="given-name" maxlength="80" required aria-describedby="err-name" /></div>
+            <p class="error" id="err-name" data-error></p>
+          </div>
+          <div class="field" data-field="email">
+            <label for="f-email">Почта</label>
+            <div class="input"><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="name@mail.ru" required aria-describedby="err-email" /></div>
+            <p class="error" id="err-email" data-error></p>
+          </div>
+        </div>
+        <div class="field" data-field="phone" data-fall>
+          <label for="f-phone">Телефон <span>необязательно</span></label>
+          <div class="input"><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="32" placeholder="+7" aria-describedby="err-phone" /></div>
+          <p class="error" id="err-phone" data-error></p>
+        </div>
+        <div class="field" data-field="comment" data-fall>
+          <label for="f-comment">Комментарий <span>необязательно</span></label>
+          <div class="input"><textarea id="f-comment" name="comment" rows="3" maxlength="600" placeholder="Например, что не нравится в прошлой стрижке"></textarea></div>
+        </div>
+
+        <div class="trap" aria-hidden="true"><label>Сайт<input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
+
+        <div class="field" data-field="consent" data-fall>
+          <label class="consent">
+            <input type="checkbox" class="sr-only" name="consent" required aria-describedby="err-consent" />
+            <span class="box" aria-hidden="true"></span>
+            <span>Даю <a href="/consent" target="_blank">согласие на обработку персональных данных</a> на условиях <a href="/privacy" target="_blank">политики конфиденциальности</a></span>
+          </label>
+          <p class="error" id="err-consent" data-error></p>
+        </div>
+
+        <div data-fall>
+          <button class="btn btn--ink form__submit" type="submit" data-submit><span data-submit-text>Отправить заявку</span><Whorl /></button>
+          <div class="form__fail" role="alert" data-fail></div>
+        </div>
+      </form>
+
+      <div class="done" data-done hidden tabindex="-1">
+        <Whorl class="done__mark" />
+        <h3>Заявка отправлена</h3>
+        <p data-done-text></p>
+        <dl data-done-list></dl>
+        <button class="btn btn--ink" type="button" data-again>Записать ещё кого-то</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .booking { background: var(--blue); color: var(--ink); }
+  .booking ::selection { background: var(--ink); color: var(--blue); }
+  .booking :focus-visible { outline-color: var(--ink); }
+  .booking__hint { margin-top: 24px; font-size: 18px; line-height: 32px; max-width: 40ch; text-wrap: pretty; }
+  .booking__hint--call .link { font-weight: 800; font-size: 24px; letter-spacing: -0.03em; }
+  @media (hover: hover) { .booking__hint--call .link:hover { color: inherit; } }
+  .booking__main { margin-top: 40px; scroll-margin-top: 24px; }
+
+  .form { display: grid; gap: 24px; }
+  .form__row { display: grid; gap: 24px; }
+  .field { min-width: 0; }
+  .field > label:not(.consent), .field > legend { display: block; margin-bottom: 8px; font-weight: 700; }
+  .field > label span { font-weight: 400; }
+
+  .input { position: relative; overflow: hidden; background: #fff; border-radius: var(--radius); transition: transform 0.24s var(--press); }
+  .input::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.4s var(--slide); }
+  .input:focus-within::after { transform: none; }
+  .input input, .input textarea { display: block; width: 100%; min-height: 56px; padding: 16px; border: 0; background: none; outline: none; font-weight: 600; resize: vertical; }
+  .input ::placeholder { color: #63676b; opacity: 1; font-weight: 400; }
+  .field.is-bad .input { box-shadow: 0 0 0 2px var(--ink); }
+
+  .error { display: grid; grid-template-rows: 0fr; opacity: 0; font-weight: 700; transition: opacity 0.2s; }
+  .error:not(:empty) { opacity: 1; padding-top: 8px; }
+  .field.is-bad .error::before { content: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .error:not(:empty) { --from: -16px; animation: drop 0.4s var(--fall); }
+    .field.is-shaking > :not(.error) { animation: shake 0.4s; }
+  }
+  @keyframes shake { 20% { transform: translateX(-8px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } }
+
+  /* ---------- Плашки выбора ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips--third { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .chip, .booking :global(.day) { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .chip span, .booking :global(.day span) {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; place-items: center; align-content: center; min-height: 48px; padding: 8px 16px;
+    border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600;
+    transition: color 0.2s, transform 0.2s var(--press), background-color 0.2s;
+  }
+  .chip span::before, .booking :global(.day span::before) {
+    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink);
+    transform: translateY(-101%); transition: transform 0.24s var(--press);
+  }
+  .chip :checked + span, .booking :global(.day :checked + span) { color: #fff; }
+  .chip :checked + span::before, .booking :global(.day :checked + span::before) { transform: none; transition: transform 0.56s var(--fall); }
+  .chip :focus-visible + span, .booking :global(.day :focus-visible + span) { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .chip:active span, .booking :global(.day:active span) { transform: scale(0.95); }
+  .chip :disabled + span { opacity: 0.4; text-decoration: line-through; cursor: not-allowed; }
+  .chip--tall span { padding-block: 16px; }
+  .chip small { font-size: 14px; line-height: 24px; font-weight: 500; }
+  @media (hover: hover) { .chip:hover :not(:checked):not(:disabled) + span, .booking :global(.day:hover :not(:checked) + span) { background: rgb(255 255 255 / 0.32); } }
+
+  .days { display: flex; gap: 8px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; scroll-padding-inline: var(--gutter); scroll-snap-type: x proximity; }
+  .days::-webkit-scrollbar { display: none; }
+  .booking :global(.day) { flex: none; width: 72px; scroll-snap-align: start; }
+  .booking :global(.day span) { padding: 8px; gap: 0; }
+  .booking :global(.day b) { font-size: 24px; line-height: 32px; font-weight: 800; letter-spacing: -0.03em; }
+  .booking :global(.day small) { font-size: 14px; line-height: 24px; font-weight: 500; }
+
+  /* ---------- Список услуг ---------- */
+  .picker { position: relative; width: 100%; min-height: 80px; padding: 16px 56px 16px 16px; background: #fff; border-radius: var(--radius); display: grid; transition: transform 0.2s var(--press); }
+  .picker:active { transform: scale(0.99); }
+  .picker__label { font-size: 14px; color: #55585b; }
+  .picker__value { font-weight: 700; }
+  .picker :global(svg) { position: absolute; right: 16px; top: 28px; width: 24px; height: 24px; transition: transform 0.4s var(--slide); }
+  .picker[aria-expanded='true'] :global(svg) { transform: rotate(180deg); }
+  .field.is-bad .picker { box-shadow: 0 0 0 2px var(--ink); }
+  .picker__drop { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.48s var(--slide); }
+  .picker[aria-expanded='true'] + .picker__drop { grid-template-rows: 1fr; }
+  .picker__drop > div { overflow: hidden; background: #fff; border-radius: 0 0 var(--radius) var(--radius); margin-top: -8px; }
+  .pick { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 16px; cursor: pointer; border-top: 1px solid #d8dadb; transition: background-color 0.2s; }
+  .pick:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: -3px; }
+  .pick b { margin-left: auto; font-weight: 700; font-feature-settings: 'tnum'; white-space: nowrap; }
+  @media (hover: hover) { .pick:hover { background: var(--cape); } .pick:hover .box { transform: scale(1.1); } }
+
+  /* ---------- Галочка ---------- */
+  .box { position: relative; flex: none; width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: var(--radius); background: #fff; overflow: hidden; transition: transform 0.32s var(--slide); }
+  .box::before { content: ''; position: absolute; inset: -2px; background: var(--ink); transform: translateY(-101%); transition: transform 0.2s var(--press); }
+  .box::after {
+    content: ''; position: absolute; left: 6px; top: 1px; width: 8px; height: 14px; border: solid #fff; border-width: 0 2px 2px 0;
+    transform: rotate(45deg); clip-path: inset(0 0 100% 100%); transition: clip-path 0.2s;
+  }
+  :checked + .box::before { transform: none; transition: transform 0.4s var(--fall); }
+  :checked + .box::after { clip-path: inset(0); transition: clip-path 0.32s 0.16s; }
+
+  .consent { display: flex; gap: 16px; cursor: pointer; padding-block: 8px; }
+  .consent a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; transition: text-decoration-thickness 0.2s, text-underline-offset 0.2s; }
+  .consent a:hover { text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .consent:has(input:focus-visible) .box { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .field.is-bad .consent .box { box-shadow: 0 0 0 2px var(--ink); }
+
+  .trap { position: absolute; left: -9999px; }
+
+  .form__submit { width: 100%; min-height: 64px; font-size: 18px; }
+  .form__submit :global(.whorl) { width: 0; height: 24px; opacity: 0; transition: width 0.32s var(--slide), opacity 0.2s; }
+  .form__submit[aria-busy='true'] { pointer-events: none; }
+  .form__submit[aria-busy='true'] :global(.whorl) { width: 24px; opacity: 1; }
+  .form__submit[aria-busy='true'] :global(.whorl__spin) { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .form__fail:not(:empty) { margin-top: 16px; padding: 16px; background: #fff; border-radius: var(--radius); font-weight: 600; }
+  .form__fail :global(a) { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ---------- Готово ---------- */
+  .done { outline: none; }
+  .done :global(.done__mark) { width: 96px; height: 96px; }
+  .done h3 { margin-top: 24px; font-size: 40px; line-height: 40px; font-weight: 800; letter-spacing: -0.04em; text-transform: uppercase; }
+  .done p { margin-top: 16px; font-size: 18px; line-height: 32px; max-width: 44ch; overflow-wrap: anywhere; }
+  .done dl { margin-block: 32px; }
+  .done dl :global(div) { display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding-block: 16px; border-top: 1px solid var(--ink); }
+  .done dl :global(dd) { font-weight: 700; overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: no-preference) {
+    .done:not([hidden]) > * { --from: -160px; animation: drop 0.8s var(--fall) backwards, show 0.16s backwards; }
+    .done:not([hidden]) > :nth-child(1) { animation-delay: 0.32s; }
+    .done:not([hidden]) > :nth-child(2) { animation-delay: 0.24s; }
+    .done:not([hidden]) > :nth-child(3) { animation-delay: 0.16s; }
+    .done:not([hidden]) > :nth-child(4) { animation-delay: 0.08s; }
+    .done:not([hidden]) :global(.whorl__spin) { animation: whorl-turn 1.6s 0.32s var(--slide) both; }
+  }
+
+  @media (min-width: 720px) {
+    .form__row { grid-template-columns: 1fr 1fr; }
+    .chips--third .chip span { min-height: 80px; }
+    .days { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
+    .booking :global(.day) { width: calc((100% - 48px) / 7); }
+    .form__submit { width: auto; min-width: 288px; }
+    .done h3 { font-size: 64px; line-height: 64px; }
+  }
+  @media (min-width: 1200px) {
+    .booking__grid { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; }
+    .booking__side { position: sticky; top: calc(var(--header) + 24px); align-self: start; }
+    .booking__main { margin-top: 8px; }
+    .form { gap: 32px; }
+  }
+</style>

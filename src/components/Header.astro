@@ -1,0 +1,171 @@
+---
+import { site } from '../data/site.js';
+import Icon from './Icon.astro';
+import Wordmark from './Wordmark.astro';
+
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+const base = home ? '' : '/';
+const nav = [
+  ['Работы', '#works'],
+  ['Мастера', '#masters'],
+  ['Услуги и цены', '#services'],
+  ['Запись', '#booking'],
+  ['Как добраться', '#route'],
+];
+---
+<header class:list={['header', home && 'header--home load']} style="--i:12" data-header>
+  <a class="brand" href={home ? '#top' : '/'} aria-label="Вихор, на главную">
+    <Wordmark class="mark" />
+  </a>
+  <div class="header__side">
+    <a class="header__phone link" href={site.phone.href}>{site.phone.label}</a>
+    <a class="btn header__book" href={`${base}#booking`}>Записаться</a>
+    <button class="burger" type="button" data-menu-open aria-haspopup="dialog" aria-label="Открыть меню">
+      <span class="burger__lines" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+</header>
+
+<dialog class="menu" data-menu aria-label="Меню">
+  <div class="menu__panel">
+    <div class="menu__top">
+      <p class="menu__status" data-open-status>{site.address}</p>
+      <button class="burger burger--close" type="button" data-menu-close aria-label="Закрыть меню">
+        <span class="burger__lines" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+    <nav>
+      <ul class="menu__list">
+        {nav.map(([label, href], i) => (
+          <li style={`--i:${i}`}>
+            <a href={base + href} data-menu-link><span>{label}</span><Icon name="next" /></a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="menu__foot" style="--i:6">
+      <div class="menu__actions">
+        <a class="btn" href={site.phone.href}><Icon name="phone" />Позвонить</a>
+        <a class="btn btn--line" href={`${base}#route`} data-menu-link><Icon name="pin" />Маршрут</a>
+      </div>
+      <address>{site.city}, {site.address}<br />{site.metroWalk}</address>
+      <ul class="menu__social">
+        {site.social.map((s) => <li><a class="link" href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .header {
+    position: fixed; z-index: 20; inset: 0 0 auto; height: var(--header);
+    display: flex; align-items: center; justify-content: space-between;
+    padding-inline: max(var(--gutter), calc((100% - 1680px) / 2 + var(--gutter)));
+    transition: transform 0.4s var(--slide), background-color 0.24s;
+  }
+  .header:global(.is-solid) { background: var(--ink); }
+  .header:global(.is-hidden):not(:focus-within) { transform: translateY(-100%); }
+
+  .brand { display: block; width: 160px; padding-block: 8px; }
+  .brand :global(.wordmark__ch) { transition: transform 0.4s var(--slide), opacity 0.2s; }
+  .brand :global(.wordmark__o) { color: var(--blue); }
+  /* Пока на экране большой логотип, в шапке стоит один завиток. Дальше он едет на место буквы «О», а остальные падают к нему */
+  .header--home:not(:global(.is-past)) .brand :global(.wordmark__ch:not(.wordmark__o)) { transform: translateY(-64px); opacity: 0; }
+  .header--home:not(:global(.is-past)) .brand :global(.wordmark__o) { transform: translateX(-240%) scale(1.2); }
+  .header--home:global(.is-past) .brand :global(.wordmark__ch:not(.wordmark__o)) { transition: transform 0.64s var(--fall), opacity 0.16s; }
+  .header--home:global(.is-past) .brand :global(.wordmark__ch:nth-child(2)) { transition-delay: 0.06s; }
+  .header--home:global(.is-past) .brand :global(.wordmark__ch:nth-child(3)) { transition-delay: 0.12s; }
+  .header--home:global(.is-past) .brand :global(.wordmark__ch:nth-child(5)) { transition-delay: 0.18s; }
+
+  .header__side { display: flex; align-items: center; gap: 24px; }
+  .header__phone { display: none; font-weight: 600; font-feature-settings: 'tnum'; }
+  .header__book { display: none; min-height: 48px; padding-block: 8px; }
+
+  .burger { position: relative; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; margin-right: -8px; }
+  .burger::before {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--chalk);
+    transform: scale(0); transition: transform 0.32s var(--slide);
+  }
+  .burger__lines { position: relative; width: 24px; height: 16px; }
+  .burger__lines i {
+    position: absolute; left: 0; width: 100%; height: 2px; background: currentColor;
+    transition: transform 0.4s var(--slide), background-color 0.2s, width 0.32s var(--slide);
+  }
+  .burger__lines i:first-child { top: 3px; }
+  .burger__lines i:last-child { bottom: 3px; }
+  .burger:active { transform: scale(0.92); }
+  @media (hover: hover) {
+    .burger:hover::before { transform: scale(1); }
+    .burger:hover i { background: var(--ink); }
+    .burger:not(.burger--close):hover i:first-child { transform: translateY(2px); }
+    .burger:not(.burger--close):hover i:last-child { transform: translateY(-2px); }
+  }
+
+  /* ---------- Меню ---------- */
+  .menu {
+    position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+    border: 0; background: none; color: var(--chalk); overflow: hidden;
+  }
+  .menu::backdrop { background: rgb(0 0 0 / 0.72); animation: show 0.32s both; }
+  .menu__panel {
+    position: absolute; inset: 0 0 0 auto; width: 100%;
+    display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
+    padding: 0 var(--gutter) 24px; background: var(--coal);
+  }
+  .menu__top { flex: none; display: flex; align-items: center; justify-content: space-between; height: var(--header); }
+  .menu__status { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .burger--close .burger__lines i:first-child { transform: translateY(4px) rotate(45deg); }
+  .burger--close .burger__lines i:last-child { transform: translateY(-4px) rotate(-45deg); }
+
+  .menu__list { margin-top: 8px; }
+  .menu__list li { position: relative; overflow: hidden; }
+  .menu__list li::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: var(--line); transform-origin: 0 50%; }
+  .menu__list a {
+    display: flex; align-items: center; justify-content: space-between; padding-block: 16px;
+    font-size: clamp(28px, 8vw, 32px); line-height: 40px; font-weight: 800; letter-spacing: -0.04em; text-transform: uppercase;
+    transition: color 0.2s, padding 0.4s var(--slide);
+  }
+  .menu__list :global(svg) { width: 24px; height: 24px; color: var(--ash); transition: transform 0.4s var(--slide), color 0.2s; }
+  .menu__list a:active { color: var(--blue); }
+  @media (hover: hover) {
+    .menu__list a:hover { color: var(--blue); padding-left: 16px; }
+    .menu__list a:hover :global(svg) { color: var(--blue); transform: translateX(-8px); }
+  }
+  .menu__foot { margin-top: auto; padding-top: 24px; color: var(--ash); }
+  .menu__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 24px; }
+  .menu__actions .btn { padding-inline: 16px; }
+  .menu__social { display: flex; gap: 24px; margin-top: 16px; color: var(--chalk); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .menu[open] .menu__panel { animation: panel-in 0.56s var(--slide) both; }
+    .menu[open] .menu__list a, .menu[open] .menu__foot { animation: item-in 0.64s var(--slide) both; animation-delay: calc(160ms + var(--i) * 72ms); }
+    .menu[open] .menu__list li::after { animation: line-in 0.64s var(--slide) both; animation-delay: calc(160ms + var(--i) * 72ms); }
+    .menu[open] .burger--close i:first-child { animation: cross-a 0.48s 0.08s var(--slide) both; }
+    .menu[open] .burger--close i:last-child { animation: cross-b 0.48s 0.08s var(--slide) both; }
+
+    .menu.is-closing .menu__panel { animation: panel-out 0.32s 0.08s cubic-bezier(0.6, 0, 0.8, 0.4) both; }
+    .menu.is-closing::backdrop { animation: hide 0.4s both; }
+    .menu.is-closing .menu__list a { animation: item-out 0.24s both; animation-delay: calc((4 - var(--i)) * 24ms); }
+    .menu.is-closing .burger--close i { animation: none; transform: none; }
+  }
+  @keyframes panel-in { from { transform: translateX(100%); } }
+  @keyframes panel-out { to { transform: translateX(100%); } }
+  @keyframes item-in { from { transform: translateX(120px); opacity: 0; } }
+  @keyframes item-out { to { transform: translateX(64px); opacity: 0; } }
+  @keyframes line-in { from { transform: scaleX(0); } }
+  @keyframes hide { to { opacity: 0; } }
+  @keyframes cross-a { from { transform: none; } }
+  @keyframes cross-b { from { transform: none; } }
+
+  @media (min-width: 480px) { .menu__panel { width: 448px; } }
+  @media (min-width: 720px) {
+    .header__book { display: inline-flex; }
+    .burger { box-shadow: inset 0 0 0 1px var(--line); margin-right: 0; }
+  }
+  @media (min-width: 1024px) {
+    .header__phone { display: block; }
+    .menu__panel { width: 560px; }
+    .menu__list a { font-size: 48px; line-height: 56px; }
+  }
+</style>

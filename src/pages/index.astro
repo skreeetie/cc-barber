@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Works from '../components/Works.astro';
+import Masters from '../components/Masters.astro';
+import Services from '../components/Services.astro';
+import Booking from '../components/Booking.astro';
+import Route from '../components/Route.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site.js';
+import { services } from '../data/services.js';
+
+const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const prices = services.map((s) => s.price);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'HairSalon',
+  name: `Барбершоп «${site.name}»`,
+  url: Astro.site?.href,
+  image: new URL('/og.jpg', Astro.site).href,
+  telephone: site.phone.href.replace('tel:', ''),
+  email: site.email,
+  priceRange: `${Math.min(...prices)}–${Math.max(...prices)} ₽`,
+  address: { '@type': 'PostalAddress', addressCountry: 'RU', addressLocality: site.city, streetAddress: site.address },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lon },
+  openingHoursSpecification: Object.entries(site.hours).map(([d, [opens, closes]]) => ({
+    '@type': 'OpeningHoursSpecification', dayOfWeek: days[Number(d)], opens: `${opens}:00`, closes: `${closes}:00`,
+  })),
+};
+---
+<Base>
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(schema)} />
+  <Header home />
+  <main id="main">
+    <Hero />
+    <Works />
+    <Masters />
+    <Services />
+    <Booking />
+    <Route />
+  </main>
+  <Footer home />
+  <script>import '../scripts/main.js';</script>
+</Base>

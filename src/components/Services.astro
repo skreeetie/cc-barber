@@ -1,0 +1,107 @@
+---
+import { serviceGroups } from '../data/services.js';
+import { duration, rub } from '../lib/format.js';
+---
+<section class="services section" id="services" aria-labelledby="services-title">
+  <div class="wrap services__grid">
+    <div class="services__side">
+      <h2 class="title" id="services-title" data-fall>Услуги и&nbsp;цены</h2>
+      <p class="services__hint" data-fall>Отметьте, что нужно. Посчитаем время и сумму, а выбор перенесём в форму записи.</p>
+    </div>
+
+    <div class="services__list">
+      {serviceGroups.map((g) => (
+        <fieldset data-fall-group>
+          <legend data-fall><h3>{g.title}</h3></legend>
+          {g.items.map((s, i) => (
+            <label class="service" data-fall style={`--i:${i + 1}`}>
+              <input type="checkbox" class="sr-only" value={s.id} data-service />
+              <span class="service__mark" aria-hidden="true"></span>
+              <strong class="service__name">{s.title}</strong>
+              <small class="service__note">{s.note}</small>
+              <span class="service__time">{duration(s.minutes)}</span>
+              <span class="service__price">{rub(s.price)}</span>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+    </div>
+
+    <div class="bill" data-bill hidden>
+      <p aria-live="polite" aria-atomic="true"><strong data-bill-price></strong><span data-bill-info></span></p>
+      <a class="btn" href="#booking">Записаться</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .services { background: var(--cape); color: var(--ink); }
+  .services__grid { position: relative; }
+  .services__hint { margin-top: 24px; font-size: 18px; line-height: 32px; max-width: 40ch; text-wrap: pretty; }
+  .services__list { margin-top: 40px; display: grid; gap: 48px; }
+  .services h3 { font-size: 24px; line-height: 32px; font-weight: 800; letter-spacing: -0.03em; padding-bottom: 16px; }
+
+  .service {
+    position: relative; isolation: isolate; overflow: hidden; cursor: pointer;
+    display: grid; grid-template-columns: 24px 1fr auto; column-gap: 16px; align-items: start;
+    margin-inline: -16px; padding: 16px;
+    transition: color 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .service::after { content: ''; position: absolute; inset: 0 16px auto; height: 1px; background: rgb(20 20 20 / 0.24); transition: opacity 0.2s; }
+  /* Выбранная строка: тёмный блок падает сверху */
+  .service::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink); border-radius: var(--radius); transform: translateY(-101%); transition: transform 0.24s var(--press); }
+  .service:has(:checked) { color: var(--chalk); }
+  .service:has(:checked)::before { transform: none; transition: transform 0.56s var(--fall); }
+  .service:has(:checked)::after, .service:has(:checked) + .service::after { opacity: 0; }
+  .service:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: -3px; border-radius: var(--radius); }
+  .service:active .service__mark { transform: scale(0.8); }
+
+  .service__mark { position: relative; width: 24px; height: 24px; transition: transform 0.24s var(--press); }
+  .service__mark::before, .service__mark::after { content: ''; position: absolute; left: 4px; top: 11px; width: 16px; height: 2px; background: currentColor; transition: transform 0.4s var(--slide), background-color 0.2s; }
+  .service__mark::after { transform: rotate(90deg); }
+  .service:has(:checked) .service__mark::before { background: var(--blue); transform: translate(-5px, 2px) rotate(45deg) scaleX(0.5); }
+  .service:has(:checked) .service__mark::after { background: var(--blue); transform: translate(2px, 0) rotate(-45deg); }
+
+  .service__name { font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -0.02em; }
+  .service__note { grid-column: 2; font-size: 16px; line-height: 24px; color: #55585b; transition: color 0.2s; text-wrap: pretty; }
+  .service__time { grid-column: 3; grid-row: 2; text-align: right; white-space: nowrap; color: #55585b; transition: color 0.2s; }
+  .service:has(:checked) .service__note, .service:has(:checked) .service__time { color: var(--ash); }
+  .service__price { grid-column: 3; grid-row: 1; text-align: right; font-size: 18px; line-height: 24px; font-weight: 800; letter-spacing: -0.02em; font-feature-settings: 'tnum'; white-space: nowrap; }
+  @media (hover: hover) {
+    .service__name { transition: transform 0.4s var(--slide); }
+    .service:hover .service__name { transform: translateX(8px); }
+    .service:hover .service__mark { transform: rotate(90deg); }
+    .service:has(:checked):hover .service__mark { transform: none; }
+  }
+
+  .bill {
+    position: sticky; z-index: 5; bottom: 16px; margin-top: 40px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 16px; background: var(--ink); color: var(--chalk); border-radius: var(--radius);
+    outline: 1px solid rgb(255 255 255 / 0.16); outline-offset: -1px;
+  }
+  .bill p { display: grid; min-width: 0; }
+  .bill strong { font-size: 24px; line-height: 32px; font-weight: 800; letter-spacing: -0.03em; font-feature-settings: 'tnum'; }
+  .bill span { color: var(--ash); font-size: 14px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .bill { --from: -160px; animation: drop 0.72s var(--fall), show 0.12s; }
+    .bill :global(.bump) { animation: bump 0.4s var(--slide); display: inline-block; }
+  }
+  @keyframes bump { from { transform: translateY(-16px); opacity: 0; } }
+
+  @media (min-width: 720px) {
+    .service { grid-template-columns: 24px 1fr 104px 104px; padding-block: 24px; column-gap: 24px; }
+    .service__name, .service__price { font-size: 24px; }
+    .service__time { grid-column: 3; grid-row: 1; text-align: left; }
+    .service__price { grid-column: 4; text-align: right; }
+    .bill { padding: 16px 16px 16px 24px; }
+    .bill span { font-size: 16px; }
+  }
+  @media (min-width: 1200px) {
+    .services__grid { display: grid; grid-template-columns: 5fr 7fr; column-gap: 64px; }
+    .services__side { grid-area: 1 / 1; align-self: start; position: sticky; top: calc(var(--header) + 24px); }
+    .services__list { grid-area: 1 / 2; margin-top: 8px; gap: 64px; }
+    .bill { grid-area: 1 / 1; align-self: end; margin: 0; bottom: 40px; max-width: 432px; }
+  }
+</style>

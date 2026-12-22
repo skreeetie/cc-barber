@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+---
+<Base title="Страница не найдена. Барбершоп «Вихор»" noindex>
+  <Header />
+  <main id="main" class="lost wrap">
+    <h1 class="title load">Здесь ничего не&nbsp;выросло</h1>
+    <p class="lead load" style="--i:1">Такой страницы нет. Возможно, адрес набран с ошибкой.</p>
+    <p class="load" style="--i:2"><a class="btn" href="/">На главную</a></p>
+  </main>
+  <script>import '../scripts/doc.js';</script>
+</Base>
+<style>
+  .lost { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 24px; padding-block: calc(var(--header) + 24px) 48px; }
+</style>
