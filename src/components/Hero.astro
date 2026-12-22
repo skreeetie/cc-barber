@@ -6,10 +6,10 @@ import Icon from './Icon.astro';
 import Wordmark from './Wordmark.astro';
 
 const facts = [
-  ['Час на одного гостя', 'Есть запас в 15 минут, начинаем вовремя'],
-  ['Две недели на бесплатные правки', 'Что-то мешает? Приходите, исправим'],
-  ['Мастера с опытом от семи лет', 'Учеников к гостям не ставим'],
-];
+  ['clock', 'Час на одного гостя', 'Есть запас в 15 минут, начинаем вовремя'],
+  ['fix', 'Две недели на бесплатные правки', 'Что-то мешает? Приходите, исправим'],
+  ['pro', 'Мастера с опытом от семи лет', 'Учеников к гостям не ставим'],
+] as const;
 ---
 <section class="hero" id="top" data-hero>
   <div class="hero__photo">
@@ -19,22 +19,22 @@ const facts = [
   <div class="hero__body wrap">
     <h1 class="hero__name">
       <span class="sr-only">{site.name}, мужской барбершоп на Покровке</span>
-      <Wordmark fall={6} />
+      <Wordmark fall={0} />
     </h1>
     <div class="hero__intro">
-      <p class="hero__tag load" style="--i:5">Мужской барбершоп на Покровке</p>
+      <p class="hero__tag load" style="--i:4">Мужской барбершоп на Покровке</p>
       <p class="hero__story load" style="--i:5">Вихор&nbsp;— прядь на макушке, которая растёт по-своему. С неё мы начинаем каждую стрижку.</p>
     </div>
     <div class="hero__act">
-      <a class="hero__address load" style="--i:4" href="#route"><Icon name="pin" /><span><span class="link">{site.address}</span><br /><small>{site.metroWalk}</small></span></a>
-      <div class="hero__buttons load" style="--i:3">
-        <a class="btn" href="#booking">Записаться</a>
-        <a class="btn btn--line" href={site.phone.href}>Позвонить</a>
+      <a class="hero__address load" style="--i:5" href="#route"><Icon name="pin" /><span><span class="link">{site.address}</span><br /><small>{site.metroWalk}</small></span></a>
+      <div class="hero__buttons pair load" style="--i:6">
+        <a class="btn" href="#booking"><Icon name="calendar" />Записаться</a>
+        <a class="btn btn--quiet" href={site.phone.href}><Icon name="phone" />Позвонить</a>
       </div>
     </div>
     <ul class="hero__facts">
-      {facts.map(([title, note], i) => (
-        <li class="load" style={`--i:${2 - i}`}><strong>{title}</strong><span>{note}</span></li>
+      {facts.map(([icon, title, note], i) => (
+        <li class="load" style={`--i:${7 + i}`}><Icon name={icon} /><strong>{title}</strong><span>{note}</span></li>
       ))}
     </ul>
   </div>
@@ -42,7 +42,7 @@ const facts = [
 
 <style>
   .hero { position: relative; display: flex; flex-direction: column; min-height: 100svh; overflow: hidden; }
-  .hero__photo { position: absolute; inset: 0 0 auto; height: calc(100svh - 440px); min-height: 256px; overflow: hidden; background: #26282a; }
+  .hero__photo { position: absolute; inset: 0 0 auto; height: calc(100svh - 440px); min-height: 256px; overflow: hidden; background: var(--coal); }
   .hero__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 78% 40%; }
 
   .hero__body { position: relative; display: flex; flex-direction: column; margin-top: auto; padding-top: 200px; padding-bottom: 8px; }
@@ -52,27 +52,25 @@ const facts = [
 
   .hero__act { display: flex; flex-direction: column; gap: 24px; margin-top: 8px; }
   .hero__address { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; }
-  .hero__address :global(svg) { width: 24px; height: 24px; color: var(--blue); flex: none; }
+  .hero__address :global(.icon) { color: var(--accent); transition: transform 0.48s var(--slide); }
   .hero__address small { font-size: 16px; font-weight: 400; color: var(--ash); }
-  .hero__buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (hover: hover) { .hero__address:hover :global(.icon) { transform: translateY(-8px); } }
 
   .hero__facts { margin-top: 24px; display: grid; }
-  .hero__facts li { padding-block: 8px; border-top: 1px solid var(--line); }
+  .hero__facts li { display: grid; grid-template-columns: 24px 1fr; column-gap: 8px; align-content: start; padding-block: 8px; box-shadow: inset 0 1px var(--line); }
+  .hero__facts :global(.icon) { color: var(--ash); }
   .hero__facts strong { font-weight: 600; letter-spacing: -0.01em; }
-  .hero__facts span { display: none; color: var(--ash); }
+  .hero__facts span { display: none; grid-column: 2; color: var(--ash); }
 
   @media (prefers-reduced-motion: no-preference) {
-    .hero__photo :global(img) { animation: settle 1.6s var(--slide) both; }
-    .hero__address :global(svg) { animation: pin 0.8s 1.2s var(--fall) backwards; }
-    @media (hover: hover) { .hero__address:hover :global(svg) { animation: hop 0.64s ease-out; } }
+    .hero__photo :global(img) { animation: settle 2s var(--slide) backwards; }
   }
   @keyframes settle { from { transform: scale(1.08); } }
-  @keyframes pin { from { transform: translateY(-24px); opacity: 0; } }
-  @keyframes hop { 30% { transform: translateY(-8px); } 60% { transform: none; } 78% { transform: translateY(-3px); } }
 
   @media (min-width: 600px) {
     .hero__photo { height: calc(100svh - 416px); }
-    .hero__buttons { grid-template-columns: repeat(2, max-content); }
+    .hero__buttons { width: max-content; flex-wrap: nowrap; }
+    .hero__buttons .btn { padding-inline: 24px; }
     .hero__facts { grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
     .hero__facts li { padding-top: 16px; }
     .hero__body { padding-bottom: 24px; }
@@ -97,6 +95,8 @@ const facts = [
     .hero__facts strong { font-weight: 700; }
     .hero__tag { font-size: 32px; line-height: 40px; }
   }
+  /* Узкая колонка: с иконками кнопки заезжают на фото */
+  @media (min-width: 960px) and (max-width: 1199px) { .hero__buttons :global(.icon) { display: none; } }
   @media (min-width: 960px) and (min-height: 840px) {
     .hero__story { display: block; margin-top: 16px; color: var(--ash); max-width: 36ch; text-wrap: pretty; }
     .hero__name { width: min(100%, calc((100svh - 632px) * 4.57)); }

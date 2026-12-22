@@ -39,10 +39,15 @@ npm test         # правила записи, письмо, расписани
 | Услуги и цены | `src/data/services.js` |
 | Мастера и оценки | `src/data/masters.js`, фото в `src/assets/masters/` (1200×1500) |
 | Работы | `src/data/works.js`, фото в `src/assets/works/` |
-| Цвета, отступы, скорость анимаций | `src/styles/global.css` |
+| Цвета, отступы, скорость анимаций | `src/styles/global.css`. Акцент один: `--accent`, отступы кратны 8 |
+| Иконки | `src/data/icons.json`, выводятся через `src/components/Icon.astro` |
 | Маршрут на карте | `src/data/map.json`, `src/components/Route.astro` |
 
 Новые фото переведите в чёрно-белые, иначе они выбьются из серии.
+
+Чтобы добавить иконку, найдите её в наборе Solar на [icon-sets.iconify.design/solar](https://icon-sets.iconify.design/solar/), скопируйте SVG и положите содержимое тега `<svg>` в поле `body`. Для интерфейса берите стиль Linear, для звёзд и отметок выбора — Bold.
+
+Если меняете `--accent`, замените цвет и в `public/favicon.svg`, `public/apple-touch-icon.png`, `public/og.jpg`.
 
 ## Заменить перед запуском
 
@@ -55,6 +60,7 @@ npm test         # правила записи, письмо, расписани
 ## Источники
 
 - Шрифт Manrope, лицензия SIL OFL (`src/assets/fonts/OFL.txt`).
+- Иконки: Solar, автор 480 Design, лицензия [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Карта: © участники OpenStreetMap, лицензия ODbL. Подпись на карте обязательна.
 - Фото: Unsplash, Unsplash License. Номера снимков (`images.unsplash.com/photo-…`):
   - первый экран: 1520338661084-680395057c93

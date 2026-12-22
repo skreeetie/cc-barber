@@ -1,6 +1,7 @@
 ---
 import { serviceGroups } from '../data/services.js';
 import { duration, rub } from '../lib/format.js';
+import Icon from './Icon.astro';
 ---
 <section class="services section" id="services" aria-labelledby="services-title">
   <div class="wrap services__grid">
@@ -16,7 +17,7 @@ import { duration, rub } from '../lib/format.js';
           {g.items.map((s, i) => (
             <label class="service" data-fall style={`--i:${i + 1}`}>
               <input type="checkbox" class="sr-only" value={s.id} data-service />
-              <span class="service__mark" aria-hidden="true"></span>
+              <span class="service__mark"><Icon name="add" /><Icon name="done" class="service__on" /></span>
               <strong class="service__name">{s.title}</strong>
               <small class="service__note">{s.note}</small>
               <span class="service__time">{duration(s.minutes)}</span>
@@ -29,7 +30,7 @@ import { duration, rub } from '../lib/format.js';
 
     <div class="bill" data-bill hidden>
       <p aria-live="polite" aria-atomic="true"><strong data-bill-price></strong><span data-bill-info></span></p>
-      <a class="btn" href="#booking">Записаться</a>
+      <a class="btn" href="#booking"><Icon name="calendar" />Записаться</a>
     </div>
   </div>
 </section>
@@ -49,46 +50,46 @@ import { duration, rub } from '../lib/format.js';
     -webkit-tap-highlight-color: transparent;
   }
   .service::after { content: ''; position: absolute; inset: 0 16px auto; height: 1px; background: rgb(20 20 20 / 0.24); transition: opacity 0.2s; }
-  /* Выбранная строка: тёмный блок падает сверху */
-  .service::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink); border-radius: var(--radius); transform: translateY(-101%); transition: transform 0.24s var(--press); }
+  /* Выбранная строка: тёмный блок опускается сверху */
+  .service::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink); border-radius: var(--radius); transform: translateY(-101%); transition: transform 0.4s var(--leave); }
   .service:has(:checked) { color: var(--chalk); }
-  .service:has(:checked)::before { transform: none; transition: transform 0.56s var(--fall); }
+  .service:has(:checked)::before { transform: none; transition: transform 0.64s var(--slide); }
   .service:has(:checked)::after, .service:has(:checked) + .service::after { opacity: 0; }
   .service:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: -3px; border-radius: var(--radius); }
-  .service:active .service__mark { transform: scale(0.8); }
+  .service:active .service__mark { transform: scale(0.88); }
 
-  .service__mark { position: relative; width: 24px; height: 24px; transition: transform 0.24s var(--press); }
-  .service__mark::before, .service__mark::after { content: ''; position: absolute; left: 4px; top: 11px; width: 16px; height: 2px; background: currentColor; transition: transform 0.4s var(--slide), background-color 0.2s; }
-  .service__mark::after { transform: rotate(90deg); }
-  .service:has(:checked) .service__mark::before { background: var(--blue); transform: translate(-5px, 2px) rotate(45deg) scaleX(0.5); }
-  .service:has(:checked) .service__mark::after { background: var(--blue); transform: translate(2px, 0) rotate(-45deg); }
+  .service__mark { display: grid; height: 24px; transition: transform 0.32s var(--press); }
+  .service__mark :global(.icon) { grid-area: 1 / 1; transition: opacity 0.24s, transform 0.48s var(--slide); }
+  .service__mark :global(.service__on) { color: var(--accent); opacity: 0; transform: scale(0.64); }
+  .service:has(:checked) .service__mark :global(.icon) { opacity: 0; transform: rotate(90deg); }
+  .service:has(:checked) .service__mark :global(.service__on) { opacity: 1; transform: none; }
 
   .service__name { font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -0.02em; }
-  .service__note { grid-column: 2; font-size: 16px; line-height: 24px; color: #55585b; transition: color 0.2s; text-wrap: pretty; }
-  .service__time { grid-column: 3; grid-row: 2; text-align: right; white-space: nowrap; color: #55585b; transition: color 0.2s; }
+  .service__note { grid-column: 2; font-size: 16px; line-height: 24px; color: var(--mute); transition: color 0.2s; text-wrap: pretty; }
+  .service__time { grid-column: 3; grid-row: 2; text-align: right; white-space: nowrap; color: var(--mute); transition: color 0.2s; }
   .service:has(:checked) .service__note, .service:has(:checked) .service__time { color: var(--ash); }
   .service__price { grid-column: 3; grid-row: 1; text-align: right; font-size: 18px; line-height: 24px; font-weight: 800; letter-spacing: -0.02em; font-feature-settings: 'tnum'; white-space: nowrap; }
   @media (hover: hover) {
     .service__name { transition: transform 0.4s var(--slide); }
     .service:hover .service__name { transform: translateX(8px); }
-    .service:hover .service__mark { transform: rotate(90deg); }
-    .service:has(:checked):hover .service__mark { transform: none; }
   }
 
   .bill {
     position: sticky; z-index: 5; bottom: 16px; margin-top: 40px;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     padding: 16px; background: var(--ink); color: var(--chalk); border-radius: var(--radius);
-    outline: 1px solid rgb(255 255 255 / 0.16); outline-offset: -1px;
+    transition: opacity 0.4s var(--press), transform 0.64s var(--slide), display 0.4s allow-discrete;
   }
+  /* Плашка мягко поднимается от нижнего края и так же уходит */
+  .bill[hidden] { opacity: 0; transform: translateY(24px); }
+  @starting-style { .bill { opacity: 0; transform: translateY(24px); } }
   .bill p { display: grid; min-width: 0; }
   .bill strong { font-size: 24px; line-height: 32px; font-weight: 800; letter-spacing: -0.03em; font-feature-settings: 'tnum'; }
   .bill span { color: var(--ash); font-size: 14px; }
   @media (prefers-reduced-motion: no-preference) {
-    .bill { --from: -160px; animation: drop 0.72s var(--fall), show 0.12s; }
-    .bill :global(.bump) { animation: bump 0.4s var(--slide); display: inline-block; }
+    .bill :global(.bump) { animation: bump 0.56s var(--slide); }
   }
-  @keyframes bump { from { transform: translateY(-16px); opacity: 0; } }
+  @keyframes bump { from { transform: translateY(-8px); opacity: 0; } }
 
   @media (min-width: 720px) {
     .service { grid-template-columns: 24px 1fr 104px 104px; padding-block: 24px; column-gap: 24px; }

@@ -26,7 +26,7 @@ const photo = (id: string) => images[`../assets/masters/${id}.jpg`].default;
                 <span><span class="sr-only">из 5</span><Stars value={m.rating} /><br />{m.votes} {plural(m.votes, ['оценка', 'оценки', 'оценок'])}</span>
               </div>
               <blockquote class="master__review"><p>«{m.review}»</p><footer>{m.by}, гость</footer></blockquote>
-              <button class="btn master__book" type="button" data-pick-master={m.id}>Записаться к {m.dative}</button>
+              <button class="btn master__book" type="button" data-pick-master={m.id}><Icon name="calendar" />Записаться к {m.dative}</button>
             </div>
           </li>
         ))}
@@ -44,8 +44,8 @@ const photo = (id: string) => images[`../assets/masters/${id}.jpg`].default;
         ))}
       </div>
       <div class="faces__arrows">
-        <button class="arrow arrow--prev" type="button" data-prev aria-label="Предыдущий мастер" aria-disabled="true"><Icon name="prev" /></button>
-        <button class="arrow arrow--next" type="button" data-next aria-label="Следующий мастер"><Icon name="next" /></button>
+        <button class="tile" type="button" data-prev aria-label="Предыдущий мастер" aria-disabled="true"><Icon name="prev" /></button>
+        <button class="tile" type="button" data-next aria-label="Следующий мастер"><Icon name="next" /></button>
       </div>
     </div>
   </div>
@@ -86,9 +86,9 @@ const photo = (id: string) => images[`../assets/masters/${id}.jpg`].default;
   .face:active { transform: scale(0.96); }
   .face__photo { position: relative; overflow: hidden; aspect-ratio: 1; border-radius: var(--radius); background: var(--ink); }
   .face__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; opacity: 0.4; transition: opacity 0.32s, transform 0.64s var(--slide); }
-  .face__photo::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: var(--blue); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.48s var(--slide); }
+  .face__photo::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--accent); opacity: 0; transition: opacity 0.32s; }
   .face[aria-current='true'] .face__photo :global(img) { opacity: 1; }
-  .face[aria-current='true'] .face__photo::after { transform: none; }
+  .face[aria-current='true'] .face__photo::after { opacity: 1; }
   .face__name { margin-top: 8px; font-weight: 700; font-size: 14px; color: var(--ash); transition: color 0.2s; }
   .face[aria-current='true'] .face__name { color: var(--chalk); }
   .face__rating { font-size: 14px; color: var(--ash); font-feature-settings: 'tnum'; }

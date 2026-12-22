@@ -5,25 +5,18 @@ const { class: cls, viewBox = '0 0 200 200' } = Astro.props;
 ---
 <svg class:list={['whorl', cls]} viewBox={viewBox} fill="currentColor" aria-hidden="true">
   <g class="whorl__spin">
-    {logo.locks.map((d, i) => <path class:list={[i === logo.tuft && 'whorl__tuft']} d={d} />)}
+    {logo.locks.map((d) => <path d={d} />)}
   </g>
 </svg>
 
 <style is:global>
   .whorl { overflow: visible; }
   .whorl__spin { transform-origin: 100px 100px; }
-  .whorl__tuft { transform-origin: 92px 34px; }
 
   @media (prefers-reduced-motion: no-preference) {
     @media (hover: hover) {
-      a:hover > .whorl .whorl__spin, a:hover .mark .whorl__spin { animation: whorl-turn 0.8s var(--slide); }
-      a:hover > .whorl .whorl__tuft, a:hover .mark .whorl__tuft { animation: whorl-spring 0.8s 0.4s ease-out; }
+      a:hover > .whorl .whorl__spin, a:hover .mark .whorl__spin { animation: whorl-turn 1.2s var(--slide); }
     }
   }
   @keyframes whorl-turn { from { transform: rotate(-360deg); } }
-  @keyframes whorl-spring {
-    20% { transform: rotate(-14deg); }
-    45% { transform: rotate(9deg); }
-    70% { transform: rotate(-4deg); }
-  }
 </style>

@@ -22,7 +22,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>('../assets/works/*.j
             <p>{w.ask}</p>
           </figcaption>
         </figure>
-        <button class="work__want" type="button" data-want={w.service} data-want-title={w.title}><Icon name="plus" /><span>Хочу так же</span></button>
+        <button class="work__want" type="button" data-want={w.service} data-want-title={w.title}><Icon name="add" /><span>Хочу так же</span></button>
       </li>
     ))}
   </ul>
@@ -31,8 +31,8 @@ const images = import.meta.glob<{ default: ImageMetadata }>('../assets/works/*.j
     <div class="pager" data-fall>
       <p class="pager__count" aria-live="polite" aria-atomic="true"><span class="sr-only">Фото </span><span data-current>1</span><i aria-hidden="true"> / </i><span class="sr-only"> из </span><i>{works.length}</i></p>
       <div class="pager__bar" aria-hidden="true"><span></span></div>
-      <button class="arrow arrow--prev" type="button" data-prev aria-label="Предыдущее фото" aria-disabled="true"><Icon name="prev" /></button>
-      <button class="arrow arrow--next" type="button" data-next aria-label="Следующее фото"><Icon name="next" /></button>
+      <button class="tile" type="button" data-prev aria-label="Предыдущее фото" aria-disabled="true"><Icon name="prev" /></button>
+      <button class="tile" type="button" data-next aria-label="Следующее фото"><Icon name="next" /></button>
     </div>
   </div>
 </section>
@@ -40,7 +40,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>('../assets/works/*.j
 <style>
   .works { overflow: hidden; }
   .works__head { display: grid; gap: 24px; margin-bottom: 40px; }
-  .works__track { gap: 16px; padding-inline: max(var(--gutter), calc((100vw - 1680px) / 2 + var(--gutter))); scroll-padding-inline: max(var(--gutter), calc((100vw - 1680px) / 2 + var(--gutter))); margin-bottom: 32px; }
+  .works__track { gap: 16px; padding-inline: max(var(--gutter), calc((100% - 1680px) / 2 + var(--gutter))); scroll-padding-inline: max(var(--gutter), calc((100% - 1680px) / 2 + var(--gutter))); margin-bottom: 32px; }
   .works__track:focus-visible { outline-offset: -3px; }
 
   .work { width: min(288px, 76vw); display: flex; flex-direction: column; }
@@ -51,14 +51,13 @@ const images = import.meta.glob<{ default: ImageMetadata }>('../assets/works/*.j
   .work h3 { font-size: 20px; line-height: 24px; font-weight: 700; letter-spacing: -0.02em; }
   .work p { margin-top: 8px; color: var(--ash); max-width: 34ch; text-wrap: pretty; }
 
-  .work__want { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-top: 8px; padding-block: 8px; min-height: 48px; font-weight: 700; color: var(--blue); transition: color 0.2s; }
-  .work__want :global(svg) { width: 24px; height: 24px; transition: transform 0.48s var(--slide); }
-  .work__want:active { transform: scale(0.97); }
-  .work__want:global(.is-chosen) :global(svg) { transform: rotate(45deg) scale(0); }
+  .work__want { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-top: 8px; padding-block: 8px; min-height: 48px; font-weight: 700; color: var(--accent); transition: color 0.24s; }
+  .work__want :global(.icon) { transition: transform 0.64s var(--slide); }
+  .work__want:active { transform: scale(0.98); }
   @media (hover: hover) {
     .work:hover .work__photo :global(img) { transform: scale(1.04); }
     .work__want:hover { color: var(--chalk); }
-    .work__want:hover :global(svg) { transform: rotate(180deg); }
+    .work__want:hover :global(.icon) { transform: rotate(90deg); }
   }
 
   @media (min-width: 960px) {

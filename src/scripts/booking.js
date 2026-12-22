@@ -77,12 +77,16 @@ export const initBooking = () => {
       consent: form.elements.consent.checked, website: f.get('website'), elapsed: Date.now() - born,
     };
   };
+  const clearing = new Map();
   const show = (name, message = '') => {
     const field = $(`[data-field="${name}"]`, form);
     const error = $('[data-error]', field);
     if (!error) return;
     field.classList.toggle('is-bad', !!message);
-    if (error.textContent !== message) error.textContent = message;
+    clearTimeout(clearing.get(name));
+    if (message) error.textContent = message;
+    // Текст убираем, когда строка уже свернулась, иначе она схлопнется рывком
+    else clearing.set(name, setTimeout(() => { error.textContent = ''; }, 400));
     $$('input:not([type=radio]), textarea', field).forEach((i) => { if (i.name !== 'services') i.setAttribute('aria-invalid', String(!!message)); });
   };
   const check = (name) => show(name, validateBooking(read()).errors[name]);
@@ -94,14 +98,9 @@ export const initBooking = () => {
   const showErrors = (errors) => {
     const order = ['services', 'date', 'part', 'name', 'email', 'phone', 'consent'];
     order.forEach((name) => show(name, errors[name]));
-    const bad = order.filter((name) => errors[name]).map((name) => $(`[data-field="${name}"]`, form));
-    bad.forEach((field) => {
-      field.classList.remove('is-shaking');
-      void field.offsetWidth;
-      field.classList.add('is-shaking');
-    });
-    const first = bad[0];
-    if (!first) return;
+    const name = order.find((n) => errors[n]);
+    if (!name) return;
+    const first = $(`[data-field="${name}"]`, form);
     $('button, input:not(:disabled), textarea', first)?.focus({ preventScroll: true });
     first.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' });
   };

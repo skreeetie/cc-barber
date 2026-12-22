@@ -15,7 +15,7 @@ const year = new Date().getFullYear();
       <div data-fall>
         <h2>Контакты</h2>
         <address>
-          <a class="footer__big link" href={site.phone.href}>{site.phone.label}</a><br />
+          <a class="footer__big link" href={site.phone.href}>{site.phone.label}</a>
           <a class="footer__big link" href={`mailto:${site.email}`}>{site.email}</a>
           <p>{site.city}, {site.address}<br />{site.metroWalk}</p>
         </address>
@@ -31,17 +31,17 @@ const year = new Date().getFullYear();
       </div>
       <div class="footer__more" data-fall style="--i:2">
         <h2>Мы в сети</h2>
-        <ul>{site.social.map((s) => <li><a class="link" href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}</ul>
+        <ul>{site.social.map((s) => <li><a class="link" href={s.href} target="_blank" rel="noopener">{s.label}<Icon name="out" /></a></li>)}</ul>
       </div>
     </div>
 
     <div class="footer__end">
       <a class="footer__brand mark" href={home ? '#top' : '/'} aria-label="Вихор, наверх"><Wordmark class="footer__logo" /></a>
-      <a class="arrow footer__up" href="#top" aria-label="Наверх"><Icon name="up" /></a>
+      <a class="tile" href="#top" aria-label="Наверх"><Icon name="up" /></a>
     </div>
     <div class="footer__legal">
       <p>© {year} {site.operator.name}<br />ИНН {site.operator.inn}, ОГРНИП {site.operator.ogrnip}</p>
-      <p><a class="link" href="/privacy">Политика конфиденциальности</a><br /><a class="link" href="/consent">Согласие на обработку данных</a></p>
+      <p><a class="link" href="/privacy">Политика конфиденциальности</a><a class="link" href="/consent">Согласие на обработку данных</a></p>
     </div>
   </div>
 </footer>
@@ -50,23 +50,29 @@ const year = new Date().getFullYear();
   .footer { background: var(--coal); padding-block: 80px 32px; }
   .footer__grid { display: grid; gap: 48px; }
   .footer h2 { font-size: 16px; line-height: 24px; font-weight: 500; color: var(--ash); margin-bottom: 16px; }
-  .footer__big { font-size: clamp(20px, 6vw, 24px); line-height: 40px; font-weight: 800; letter-spacing: -0.03em; }
-  address p { margin-top: 16px; color: var(--ash); }
+  .footer__big { font-size: clamp(20px, 6vw, 24px); line-height: 32px; font-weight: 800; letter-spacing: -0.03em; }
+  /* Отступ между ссылками вмещает их поля нажатия: они не накрывают соседнюю строку */
+  address { display: grid; justify-items: start; gap: 16px; }
+  address p { color: var(--ash); }
   .footer__status { font-size: 24px; line-height: 40px; font-weight: 800; letter-spacing: -0.03em; }
   .footer__status:empty { display: none; }
   table { width: 100%; max-width: 400px; margin-top: 8px; border-collapse: collapse; }
   th { text-align: left; font-weight: 400; }
   td { text-align: right; }
-  th, td { padding-block: 8px; border-bottom: 1px solid var(--line); color: var(--ash); }
-  tr:global(.is-today) :is(th, td) { color: var(--blue); font-weight: 700; }
+  th, td { padding-block: 8px; box-shadow: inset 0 -1px var(--line); color: var(--ash); }
+  tr:global(.is-today) :is(th, td) { color: var(--accent); font-weight: 700; }
   .footer__more ul { display: grid; gap: 24px; font-weight: 700; font-size: 18px; justify-items: start; }
+  .footer__more .link { display: inline-flex; align-items: center; gap: 8px; }
+  .footer__more :global(.icon) { color: var(--ash); transition: transform 0.4s var(--slide), color 0.24s; }
+  @media (hover: hover) { .footer__more .link:hover :global(.icon) { color: inherit; transform: translateX(8px); } }
 
   .footer__end { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--line); }
   .footer__brand { padding-block: 8px; }
   .footer :global(.footer__logo) { width: 184px; }
-  .footer :global(.wordmark__o) { color: var(--blue); }
-  @media (hover: hover) { .footer__up:hover :global(svg) { transform: translateY(-4px); } }
+  .footer :global(.wordmark__o) { color: var(--accent); }
   .footer__legal { display: grid; gap: 16px; margin-top: 32px; font-size: 14px; color: var(--ash); }
+  .footer__legal p:last-child { display: grid; gap: 16px; justify-items: start; }
+  .footer__legal .link { line-height: 24px; }
 
   @media (min-width: 720px) {
     .footer__grid { grid-template-columns: 1fr 1fr; }
@@ -75,7 +81,7 @@ const year = new Date().getFullYear();
   @media (min-width: 1200px) {
     .footer { padding-top: 128px; }
     .footer__grid { grid-template-columns: 5fr 5fr 2fr; gap: 64px; }
-    .footer__big { font-size: 32px; line-height: 48px; }
+    .footer__big { font-size: 32px; line-height: 40px; }
     .footer__end { margin-top: 128px; }
     .footer :global(.footer__logo) { width: 288px; }
   }

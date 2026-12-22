@@ -1,0 +1,14 @@
+---
+/** Место под ошибку поля. Текст подставляет scripts/booking.js, строка плавно раскрывается по высоте. */
+import Icon from './Icon.astro';
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<div class="error"><p id={id}><Icon name="alert" /><span data-error></span></p></div>
+
+<style>
+  .error { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.4s var(--slide), opacity 0.24s; }
+  .error p { display: flex; gap: 8px; min-height: 0; overflow: hidden; font-weight: 700; }
+  .error p > :global(*) { margin-top: 8px; }
+  :global(.is-bad) > .error { grid-template-rows: 1fr; opacity: 1; }
+</style>

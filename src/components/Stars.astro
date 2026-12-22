@@ -5,12 +5,11 @@ const { value } = Astro.props;
 ---
 <span class="stars" aria-hidden="true" style={`--fill:${(value / 5) * 100}%`}>
   <span class="stars__row">{[1, 2, 3, 4, 5].map(() => <Icon name="star" />)}</span>
-  <span class="stars__row stars__row--on">{[1, 2, 3, 4, 5].map((n) => <Icon name="star" />)}</span>
+  <span class="stars__row stars__row--on">{[1, 2, 3, 4, 5].map(() => <Icon name="star" />)}</span>
 </span>
 
 <style>
   .stars { position: relative; display: inline-flex; color: var(--line); }
-  .stars__row { display: flex; gap: 0; }
-  .stars__row :global(svg) { width: 24px; height: 24px; flex: none; }
-  .stars__row--on { position: absolute; inset: 0; color: var(--blue); overflow: hidden; width: var(--fill); }
+  .stars__row { display: flex; }
+  .stars__row--on { position: absolute; inset: 0; color: var(--accent); overflow: hidden; width: var(--fill); }
 </style>
