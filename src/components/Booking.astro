@@ -159,10 +159,10 @@ import Whorl from './Whorl.astro';
   }
   .chip span::before, .booking :global(.day span::before) {
     content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--ink);
-    transform: translateY(-101%); transition: transform 0.4s var(--leave);
+    clip-path: var(--fill-off); transition: clip-path 0.4s var(--leave);
   }
   .chip :checked + span, .booking :global(.day :checked + span) { color: var(--paper); }
-  .chip :checked + span::before, .booking :global(.day :checked + span::before) { transform: none; transition: transform 0.64s var(--slide); }
+  .chip :checked + span::before, .booking :global(.day :checked + span::before) { clip-path: var(--fill-on); transition: clip-path 0.64s var(--slide); }
   .chip :focus-visible + span, .booking :global(.day :focus-visible + span) { outline: 3px solid var(--ink); outline-offset: 3px; }
   .chip:active span, .booking :global(.day:active span) { transform: scale(0.96); }
   .chip :disabled + span { opacity: 0.4; text-decoration: line-through; cursor: not-allowed; }

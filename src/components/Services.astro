@@ -51,9 +51,9 @@ import Icon from './Icon.astro';
   }
   .service::after { content: ''; position: absolute; inset: 0 16px auto; height: 1px; background: rgb(20 20 20 / 0.24); transition: opacity 0.2s; }
   /* Выбранная строка: тёмный блок опускается сверху */
-  .service::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink); border-radius: var(--radius); transform: translateY(-101%); transition: transform 0.4s var(--leave); }
+  .service::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink); border-radius: var(--radius); clip-path: var(--fill-off); transition: clip-path 0.4s var(--leave); }
   .service:has(:checked) { color: var(--chalk); }
-  .service:has(:checked)::before { transform: none; transition: transform 0.64s var(--slide); }
+  .service:has(:checked)::before { clip-path: var(--fill-on); transition: clip-path 0.64s var(--slide); }
   .service:has(:checked)::after, .service:has(:checked) + .service::after { opacity: 0; }
   .service:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: -3px; border-radius: var(--radius); }
   .service:active .service__mark { transform: scale(0.88); }
