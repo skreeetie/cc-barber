@@ -43,17 +43,16 @@ import Icon from './Icon.astro';
   .services h3 { font-size: 24px; line-height: 32px; font-weight: 800; letter-spacing: -0.03em; padding-bottom: 16px; }
 
   .service {
-    position: relative; isolation: isolate; overflow: hidden; cursor: pointer;
+    position: relative; cursor: pointer; border-radius: var(--radius);
     display: grid; grid-template-columns: 24px 1fr auto; column-gap: 16px; align-items: start;
     margin-inline: -16px; padding: 16px;
-    transition: color 0.2s;
+    /* Выбранная строка: тёмная заливка опускается сверху */
+    background: linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 0 no-repeat;
+    transition: color 0.2s, var(--fill-out);
     -webkit-tap-highlight-color: transparent;
   }
   .service::after { content: ''; position: absolute; inset: 0 16px auto; height: 1px; background: rgb(20 20 20 / 0.24); transition: opacity 0.2s; }
-  /* Выбранная строка: тёмный блок опускается сверху */
-  .service::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink); border-radius: var(--radius); clip-path: var(--fill-off); transition: clip-path 0.4s var(--leave); }
-  .service:has(:checked) { color: var(--chalk); }
-  .service:has(:checked)::before { clip-path: var(--fill-on); transition: clip-path 0.64s var(--slide); }
+  .service:has(:checked) { color: var(--chalk); background-size: 100% 100%; transition: color 0.2s, var(--fill-in); }
   .service:has(:checked)::after, .service:has(:checked) + .service::after { opacity: 0; }
   .service:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: -3px; border-radius: var(--radius); }
   .service:active .service__mark { transform: scale(0.88); }

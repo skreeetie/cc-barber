@@ -34,10 +34,10 @@
   --leave: cubic-bezier(0.5, 0, 0.2, 1);
   --press: cubic-bezier(0.3, 0, 0.2, 1);
 
-  /* Заливка кнопок и плашек раскрывается сверху вниз внутри самой кнопки. Не сдвигайте её за край через transform:
-     Safari на iPhone временами теряет обрезку overflow, и спрятанный блок появляется над кнопкой */
-  --fill-off: inset(0 0 100% 0 round 0 0 var(--radius) var(--radius));
-  --fill-on: inset(0 0 0 0 round 0 0 var(--radius) var(--radius));
+  /* Заливка кнопок и плашек — их собственный фон, который растёт сверху вниз. Отдельный слой для неё не заводите,
+     Safari на iPhone с ним не справляется: сдвинутый через transform вылезает за край, а с clip-path рисуется кусками */
+  --fill-in: background-size 0.64s var(--slide);
+  --fill-out: background-size 0.4s var(--leave);
 }
 
 @media (min-width: 720px) {
@@ -113,7 +113,7 @@ address { font-style: normal; }
 
 /* ---------- Кнопки. При наведении заливка опускается сверху, как всё на этом сайте ---------- */
 .btn, .tile {
-  position: relative; isolation: isolate; overflow: hidden; flex: none;
+  position: relative; flex: none;
   background: var(--bg); color: var(--fg); border-radius: var(--radius);
   transition: color 0.24s, opacity 0.24s, transform 0.24s var(--press);
 }
@@ -139,13 +139,14 @@ address { font-style: normal; }
 
 /* На тач-экранах наведения нет, поэтому и заливки нет */
 @media (hover: hover) {
-  .btn::before, .tile::before {
-    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-    background: var(--drop); clip-path: var(--fill-off);
-    transition: clip-path 0.4s var(--leave);
+  .btn, .tile {
+    background: linear-gradient(var(--drop), var(--drop)) 0 0 / 100% 0 no-repeat var(--bg);
+    transition: color 0.24s, opacity 0.24s, transform 0.24s var(--press), var(--fill-out);
   }
-  .btn:hover, .tile:not([aria-disabled='true']):hover { color: var(--drop-fg); }
-  .btn:hover::before, .tile:not([aria-disabled='true']):hover::before { clip-path: var(--fill-on); transition: clip-path 0.56s var(--slide); }
+  .btn:hover, .tile:not([aria-disabled='true']):hover {
+    color: var(--drop-fg); background-size: 100% 100%;
+    transition: color 0.24s, opacity 0.24s, transform 0.24s var(--press), var(--fill-in);
+  }
 }
 
 /* Две кнопки в ряд: делят ширину поровну, а если подписи не влезают, встают друг под друга */

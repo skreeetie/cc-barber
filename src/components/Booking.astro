@@ -152,24 +152,22 @@ import Whorl from './Whorl.astro';
   .chips--third { display: grid; grid-template-columns: repeat(3, 1fr); }
   .chip, .booking :global(.day) { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .chip span, .booking :global(.day span) {
-    position: relative; isolation: isolate; overflow: hidden;
     display: grid; place-items: center; align-content: center; min-height: 48px; padding: 8px 16px;
     border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600;
-    transition: color 0.24s, transform 0.24s var(--press), background-color 0.24s;
+    background: linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 0 no-repeat;
+    transition: color 0.24s, transform 0.24s var(--press), background-color 0.24s, var(--fill-out);
   }
-  .chip span::before, .booking :global(.day span::before) {
-    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--ink);
-    clip-path: var(--fill-off); transition: clip-path 0.4s var(--leave);
+  .chip :checked + span, .booking :global(.day :checked + span) {
+    color: var(--paper); background-size: 100% 100%;
+    transition: color 0.24s, transform 0.24s var(--press), background-color 0.24s, var(--fill-in);
   }
-  .chip :checked + span, .booking :global(.day :checked + span) { color: var(--paper); }
-  .chip :checked + span::before, .booking :global(.day :checked + span::before) { clip-path: var(--fill-on); transition: clip-path 0.64s var(--slide); }
   .chip :focus-visible + span, .booking :global(.day :focus-visible + span) { outline: 3px solid var(--ink); outline-offset: 3px; }
   .chip:active span, .booking :global(.day:active span) { transform: scale(0.96); }
   .chip :disabled + span { opacity: 0.4; text-decoration: line-through; cursor: not-allowed; }
   .chip--tall span { padding-block: 16px; }
   .chip--tall :global(.icon) { margin-bottom: 8px; }
   .chip small { font-size: 14px; line-height: 24px; font-weight: 500; }
-  @media (hover: hover) { .chip:hover :not(:checked):not(:disabled) + span, .booking :global(.day:hover :not(:checked) + span) { background: rgb(255 255 255 / 0.32); } }
+  @media (hover: hover) { .chip:hover :not(:checked):not(:disabled) + span, .booking :global(.day:hover :not(:checked) + span) { background-color: rgb(255 255 255 / 0.32); } }
 
   .days { display: flex; gap: 8px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; scroll-padding-inline: var(--gutter); scroll-snap-type: x proximity; }
   .days::-webkit-scrollbar { display: none; }
