@@ -26,7 +26,10 @@ const facts = [
       <p class="hero__story load" style="--i:5">Вихор&nbsp;— прядь на макушке, которая растёт по-своему. С неё мы начинаем каждую стрижку.</p>
     </div>
     <div class="hero__act">
-      <a class="hero__address load" style="--i:5" href="#route"><Icon name="pin" /><span><span class="link">{site.address}</span><br /><small>{site.metroWalk}</small></span></a>
+      <div class="hero__where load" style="--i:5">
+        <a class="hero__address" href="#route"><Icon name="pin" /><span><span class="link">{site.address}</span><br /><small>{site.metroWalk}</small></span></a>
+        <p class="hero__status" data-open-status></p>
+      </div>
       <div class="hero__buttons pair load" style="--i:6">
         <a class="btn" href="#booking"><Icon name="calendar" />Записаться</a>
         <a class="btn btn--quiet" href={site.phone.href}><Icon name="phone" />Позвонить</a>
@@ -42,7 +45,7 @@ const facts = [
 
 <style>
   .hero { position: relative; display: flex; flex-direction: column; min-height: 100svh; overflow: hidden; }
-  .hero__photo { position: absolute; inset: 0 0 auto; height: calc(100svh - 440px); min-height: 256px; overflow: hidden; background: var(--coal); }
+  .hero__photo { position: absolute; inset: 0 0 auto; height: calc(100svh - 464px); min-height: 256px; overflow: hidden; background: var(--coal); }
   .hero__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 78% 40%; }
 
   .hero__body { position: relative; display: flex; flex-direction: column; margin-top: auto; padding-top: 200px; padding-bottom: 8px; }
@@ -54,6 +57,12 @@ const facts = [
   .hero__address { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; }
   .hero__address :global(.icon) { color: var(--accent); transition: transform 0.48s var(--slide); }
   .hero__address small { font-size: 16px; font-weight: 400; color: var(--ash); }
+  .hero__where { display: grid; justify-items: start; }
+  /* Статус подставляет скрипт. Высота занята заранее, чтобы логотип не прыгнул */
+  .hero__status { position: relative; min-height: 24px; padding-left: 32px; color: var(--ash); }
+  .hero__status:not(:empty)::before { content: ''; position: absolute; left: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--ash); }
+  .hero__status:global(.is-open)::before { background: var(--accent); }
+  @media (max-width: 599px) and (max-height: 699px) { .hero__status { display: none; } }
   @media (hover: hover) { .hero__address:hover :global(.icon) { transform: translateY(-8px); } }
 
   .hero__facts { margin-top: 24px; display: grid; }
@@ -68,38 +77,43 @@ const facts = [
   @keyframes settle { from { transform: scale(1.08); } }
 
   @media (min-width: 600px) {
-    .hero__photo { height: calc(100svh - 416px); }
+    .hero__photo { height: calc(100svh - 440px); }
     .hero__buttons { width: max-content; flex-wrap: nowrap; }
     .hero__buttons .btn { padding-inline: 24px; }
     .hero__facts { grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
     .hero__facts li { padding-top: 16px; }
     .hero__body { padding-bottom: 24px; }
-    .hero__name { width: min(100%, calc((100svh - 480px) * 4.57)); min-width: 480px; }
+    .hero__name { width: min(100%, calc((100svh - 504px) * 4.57)); min-width: 480px; }
   }
 
   /* Ноутбук и шире: фото занимает правые две трети, логотип перекрывает его нижний край */
   @media (min-width: 960px) {
     .hero { min-height: max(680px, 100svh); }
     .hero__photo { left: 34%; height: auto; bottom: 176px; }
+    /* Ссылки в шапке лежат на фото: под ними оно темнее */
+    .hero__photo::after { content: ''; position: absolute; inset: 0 0 auto; height: 160px; background: linear-gradient(rgb(20 20 20 / 0.88), rgb(20 20 20 / 0)); }
     .hero__photo :global(img) { object-position: 60% 30%; }
     .hero__body {
       flex: 1; padding-top: calc(var(--header) + 24px); padding-bottom: 24px;
-      display: grid; grid-template: 1fr auto auto / 30% 1fr; row-gap: 32px;
+      display: grid; grid-template: auto 1fr auto auto / 30% 1fr; row-gap: 32px;
     }
     .hero__intro { grid-area: 1 / 1; }
-    .hero__act { grid-area: 1 / 1; align-self: end; margin: 0; }
+    .hero__act { grid-area: 2 / 1; align-self: end; margin: 0; }
     /* Высота букв = всё, что осталось от экрана после текста и фактов */
-    .hero__name { grid-area: 2 / 1 / auto / span 2; margin: 0; min-width: 640px; width: min(100%, calc((max(680px, 100svh) - 528px) * 4.57)); }
-    .hero__facts { grid-area: 3 / 1 / auto / span 2; margin: 0; }
+    .hero__name { grid-area: 3 / 1 / auto / span 2; margin: 0; min-width: 640px; width: min(100%, calc((max(680px, 100svh) - 560px) * 4.57)); }
+    .hero__facts { grid-area: 4 / 1 / auto / span 2; margin: 0; }
     .hero__facts span { display: block; }
     .hero__facts strong { font-weight: 700; }
     .hero__tag { font-size: 32px; line-height: 40px; }
   }
   /* Узкая колонка: с иконками кнопки заезжают на фото */
-  @media (min-width: 960px) and (max-width: 1199px) { .hero__buttons :global(.icon) { display: none; } }
+  @media (min-width: 960px) and (max-width: 1279px) {
+    .hero__buttons :global(.icon) { display: none; }
+    .hero__tag { font-size: 24px; line-height: 32px; }
+  }
   @media (min-width: 960px) and (min-height: 840px) {
     .hero__story { display: block; margin-top: 16px; color: var(--ash); max-width: 36ch; text-wrap: pretty; }
-    .hero__name { width: min(100%, calc((100svh - 632px) * 4.57)); }
+    .hero__name { width: min(100%, calc((100svh - 672px) * 4.57)); }
   }
   @media (min-width: 1680px) and (min-height: 960px) {
     .hero__tag { font-size: 40px; line-height: 48px; }

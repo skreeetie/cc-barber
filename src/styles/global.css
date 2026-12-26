@@ -81,10 +81,15 @@ address { font-style: normal; }
 
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: var(--radius); }
 
+/* Сюда фокус переносит скрипт, рамка вокруг целого раздела не нужна */
+[tabindex='-1']:focus-visible { outline: none; }
+
 .icon { width: 24px; height: 24px; flex: none; }
 
 .wrap { width: 100%; max-width: 1680px; margin-inline: auto; padding-inline: var(--gutter); }
 .section { padding-block: var(--section); }
+/* Переход к разделу ставит его вровень с верхом экрана: отступ раздела больше шапки, заголовок она не накроет */
+.section[id] { scroll-margin-top: calc(var(--header) * -1); }
 
 .title {
   font-size: clamp(32px, 11.2vw, 48px);
@@ -152,7 +157,7 @@ address { font-style: normal; }
 /* Две кнопки в ряд: делят ширину поровну, а если подписи не влезают, встают друг под друга */
 .pair { display: flex; flex-wrap: wrap; gap: 8px; }
 .pair .btn { flex: 1 1 0; min-width: max-content; padding-inline: 16px; }
-@media (max-width: 359px) { .pair .icon { display: none; } }
+@media (max-width: 374px) { .pair .icon { display: none; } }
 
 /* Подчёркивание перерисовывается слева направо */
 .link {

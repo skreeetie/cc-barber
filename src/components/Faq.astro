@@ -1,0 +1,63 @@
+---
+import { faq } from '../data/faq.js';
+import { site } from '../data/site.js';
+import Icon from './Icon.astro';
+---
+<section class="faq section" id="faq" aria-labelledby="faq-title">
+  <div class="wrap faq__grid">
+    <div class="faq__side">
+      <h2 class="title" id="faq-title" data-fall>Вопросы</h2>
+      <p class="lead" data-fall>Не нашли свой? Напишите на <a class="link" href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    </div>
+
+    <div class="faq__list" data-fall-group>
+      {faq.map(({ q, a, link }, i) => (
+        <details class="ask" data-fall style={`--i:${i}`}>
+          <summary><h3>{q}</h3><Icon name="add" /></summary>
+          <div class="ask__body">
+            <p>{a}</p>
+            {link && <p><a class="link" href={link[1]}>{link[0]}</a></p>}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq { background: var(--coal); }
+  .faq__side .lead { margin-top: 24px; }
+  .faq__side .link { color: var(--chalk); overflow-wrap: anywhere; }
+  .faq__list { margin-top: 40px; interpolate-size: allow-keywords; }
+
+  .ask { box-shadow: inset 0 1px var(--line); }
+  .ask:last-child { box-shadow: inset 0 1px var(--line), inset 0 -1px var(--line); }
+  .ask summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-block: 24px; cursor: pointer; list-style: none; transition: color 0.24s; }
+  .ask summary::-webkit-details-marker { display: none; }
+  .ask summary:focus-visible { outline-offset: -3px; }
+  .ask h3 { font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+  .ask summary :global(.icon) { color: var(--ash); transition: transform 0.56s var(--slide), color 0.24s; }
+  .ask[open] summary :global(.icon) { color: var(--accent); transform: rotate(135deg); }
+  @media (hover: hover) { .ask summary:hover, .ask summary:hover :global(.icon) { color: var(--accent); } }
+
+  .ask__body { display: grid; gap: 16px; justify-items: start; padding: 0 40px 24px 0; color: var(--mist); max-width: 64ch; }
+  .ask__body p { text-wrap: pretty; }
+  .ask__body .link { color: var(--accent); font-weight: 700; }
+
+  /* Ответ раскрывается по высоте там, где браузер это умеет. В остальных просто появляется */
+  @supports (interpolate-size: allow-keywords) {
+    .ask::details-content { height: 0; overflow: clip; opacity: 0; transition: height 0.56s var(--slide), opacity 0.32s, content-visibility 0.56s allow-discrete; }
+    .ask[open]::details-content { height: auto; opacity: 1; }
+  }
+
+  @media (min-width: 720px) {
+    .ask h3 { font-size: 24px; line-height: 32px; }
+    .ask summary :global(.icon) { margin-top: 4px; }
+    .ask__body { font-size: 18px; line-height: 32px; }
+  }
+  @media (min-width: 1200px) {
+    .faq__grid { display: grid; grid-template-columns: 5fr 7fr; column-gap: 64px; }
+    .faq__side { position: sticky; top: calc(var(--header) + 24px); align-self: start; }
+    .faq__list { margin-top: 8px; }
+  }
+</style>

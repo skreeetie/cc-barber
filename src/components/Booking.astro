@@ -6,8 +6,8 @@ import { parts } from '../lib/booking.js';
 import { rub } from '../lib/format.js';
 import FieldError from './FieldError.astro';
 import Icon from './Icon.astro';
+import Tip from './Tip.astro';
 import Whorl from './Whorl.astro';
-
 ---
 <section class="booking section" id="booking" aria-labelledby="booking-title">
   <div class="wrap booking__grid">
@@ -17,7 +17,7 @@ import Whorl from './Whorl.astro';
       <p class="booking__hint booking__hint--call" data-fall>Нужно сегодня? Быстрее позвонить:<br /><a class="link" href={site.phone.href}>{site.phone.label}</a></p>
     </div>
 
-    <div class="booking__main" data-booking>
+    <div class="booking__main" id="form" tabindex="-1" data-booking>
       <form class="form" action="/api/booking" method="post" novalidate data-form data-email={site.email}>
         <div class="field" data-field="services" data-fall>
           <button class="picker" type="button" data-picker aria-expanded="false" aria-controls="picker-list" aria-describedby="err-services">
@@ -40,6 +40,7 @@ import Whorl from './Whorl.astro';
               )))}
             </div>
           </div>
+          <Tip class="form__tip" />
           <FieldError id="err-services" />
         </div>
 
@@ -77,6 +78,7 @@ import Whorl from './Whorl.astro';
             <label for="f-email">Почта</label>
             <div class="input"><Icon name="mail" /><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="name@mail.ru" required aria-describedby="err-email" /></div>
             <FieldError id="err-email" />
+            <div class="hint" data-hint inert><p aria-live="polite">Может быть, <button type="button" data-hint-use></button>?</p></div>
           </div>
         </div>
         <div class="field" data-field="phone" data-fall>
@@ -88,6 +90,8 @@ import Whorl from './Whorl.astro';
           <label for="f-comment">Комментарий <span>необязательно</span></label>
           <div class="input"><Icon name="chat" /><textarea id="f-comment" name="comment" rows="3" maxlength="600" placeholder="Например, что не нравится в прошлой стрижке"></textarea></div>
         </div>
+
+        <dl class="list" data-recap aria-label="Ваш выбор" hidden></dl>
 
         <div class="trap" aria-hidden="true"><label>Сайт<input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
 
@@ -112,7 +116,7 @@ import Whorl from './Whorl.astro';
         <Whorl class="done__mark" />
         <h3>Заявка отправлена</h3>
         <p data-done-text></p>
-        <dl data-done-list></dl>
+        <dl class="list" data-done-list></dl>
         <button class="btn btn--ink" type="button" data-again><Icon name="add" />Записать ещё кого-то</button>
       </div>
     </div>
@@ -126,7 +130,7 @@ import Whorl from './Whorl.astro';
   .booking__hint { margin-top: 24px; font-size: 18px; line-height: 32px; max-width: 40ch; text-wrap: pretty; }
   .booking__hint--call .link { font-weight: 800; font-size: 24px; letter-spacing: -0.03em; }
   @media (hover: hover) { .booking__hint--call .link:hover { color: inherit; } }
-  .booking__main { margin-top: 40px; scroll-margin-top: 24px; }
+  .booking__main { margin-top: 40px; scroll-margin-top: 24px; outline: none; }
 
   .form { display: grid; gap: 24px; }
   .form__row { display: grid; gap: 24px; align-items: start; }
@@ -206,6 +210,18 @@ import Whorl from './Whorl.astro';
 
   .trap { position: absolute; left: -9999px; }
 
+  /* Подсказка при опечатке в почте: раскрывается так же, как ошибка поля */
+  .hint { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.4s var(--slide), opacity 0.24s; }
+  .hint:global(.is-on) { grid-template-rows: 1fr; opacity: 1; }
+  .hint p { min-height: 0; overflow: hidden; }
+  .hint button { padding-block: 12px; font-weight: 700; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 4px; }
+  .booking :global(.form__tip) { margin-top: 8px; }
+
+  /* Сводка: перед отправкой и после неё выглядит одинаково */
+  .list :global(div) { display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding-block: 16px; box-shadow: inset 0 1px var(--ink); }
+  .list :global(dd) { font-weight: 700; overflow-wrap: anywhere; }
+  .form .list { box-shadow: inset 0 -1px var(--ink); }
+
   .form__submit { width: 100%; min-height: 64px; font-size: 18px; }
   .form__state { display: grid; width: 24px; height: 24px; }
   .form__state > :global(*) { grid-area: 1 / 1; transition: opacity 0.32s, transform 0.48s var(--slide); }
@@ -225,9 +241,7 @@ import Whorl from './Whorl.astro';
   .done :global(.done__mark) { width: 96px; height: 96px; }
   .done h3 { margin-top: 24px; font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.04em; text-transform: uppercase; }
   .done p { margin-top: 16px; font-size: 18px; line-height: 32px; max-width: 44ch; overflow-wrap: anywhere; }
-  .done dl { margin-block: 32px; }
-  .done dl :global(div) { display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding-block: 16px; box-shadow: inset 0 1px var(--ink); }
-  .done dl :global(dd) { font-weight: 700; overflow-wrap: anywhere; }
+  .done .list { margin-block: 32px; }
   @media (prefers-reduced-motion: no-preference) {
     .form__fail { animation: show 0.4s var(--press); }
     .done:not([hidden]) > * { animation: drop 1.1s var(--fall) backwards, show 0.72s var(--press) backwards; }

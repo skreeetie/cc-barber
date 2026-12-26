@@ -18,4 +18,14 @@ export const plural = (n, [one, few, many]) => {
   return many;
 };
 
+/** «89991234567» → «+7 999 123-45-67». Чужие и неполные номера возвращает как есть. */
+export const phone = (raw) => {
+  const text = raw.trim();
+  const digits = text.replace(/\D/g, '');
+  const local = digits.length === 11 && /^(7|8)/.test(digits) && !text.startsWith('+8') ? digits.slice(1)
+    : digits.length === 10 && !text.startsWith('+') ? digits
+    : null;
+  return local ? local.replace(/(\d{3})(\d{3})(\d{2})(\d{2})/, '+7 $1 $2-$3-$4') : text;
+};
+
 export const rating = (n) => n.toFixed(2).replace('.', ',');

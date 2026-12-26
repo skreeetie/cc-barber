@@ -6,12 +6,15 @@ import Works from '../components/Works.astro';
 import Masters from '../components/Masters.astro';
 import Services from '../components/Services.astro';
 import Booking from '../components/Booking.astro';
+import Faq from '../components/Faq.astro';
 import Route from '../components/Route.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site.js';
-import { services } from '../data/services.js';
+import { serviceGroups, services } from '../data/services.js';
 
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const clock = (h: number) => `${String(h).padStart(2, '0')}:00`;
+const special = Object.entries(site.special as Record<string, number[] | null>);
 const prices = services.map((s) => s.price);
 const schema = {
   '@context': 'https://schema.org',
@@ -25,8 +28,22 @@ const schema = {
   address: { '@type': 'PostalAddress', addressCountry: 'RU', addressLocality: site.city, streetAddress: site.address },
   geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lon },
   openingHoursSpecification: Object.entries(site.hours).map(([d, [opens, closes]]) => ({
-    '@type': 'OpeningHoursSpecification', dayOfWeek: days[Number(d)], opens: `${opens}:00`, closes: `${closes}:00`,
+    '@type': 'OpeningHoursSpecification', dayOfWeek: days[Number(d)], opens: clock(opens), closes: clock(closes),
   })),
+  // Дни с особым режимом. Одинаковое время открытия и закрытия означает «закрыто весь день»
+  specialOpeningHoursSpecification: special.length ? special.map(([date, h]) => ({
+    '@type': 'OpeningHoursSpecification', validFrom: date, validThrough: date, opens: clock(h?.[0] ?? 0), closes: clock(h?.[1] ?? 0),
+  })) : undefined,
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog', name: 'Услуги и цены',
+    itemListElement: serviceGroups.map((g) => ({
+      '@type': 'OfferCatalog', name: g.title,
+      itemListElement: g.items.map((s) => ({
+        '@type': 'Offer', price: s.price, priceCurrency: 'RUB',
+        itemOffered: { '@type': 'Service', name: s.title, description: s.note },
+      })),
+    })),
+  },
 };
 ---
 <Base>
@@ -38,6 +55,7 @@ const schema = {
     <Masters />
     <Services />
     <Booking />
+    <Faq />
     <Route />
   </main>
   <Footer home />

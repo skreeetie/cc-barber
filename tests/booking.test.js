@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bookingDays, partAvailable, partHours, parts, toggleService, totals, validateBooking } from '../src/lib/booking.js';
+import { betterBundle, bookingDays, isCovered, partAvailable, partHours, parts, toggleService, totals, validateBooking } from '../src/lib/booking.js';
 import { bookingMail } from '../src/lib/booking-mail.js';
-import { openStatus } from '../src/lib/moscow.js';
-import { duration, plural, rub } from '../src/lib/format.js';
+import { openStatus, specialDays } from '../src/lib/moscow.js';
+import { suggestEmail } from '../src/lib/email-hint.js';
+import { duration, phone, plural, rub } from '../src/lib/format.js';
 import { bindShortWords } from '../src/lib/typograf-integration.js';
 import { services } from '../src/data/services.js';
 import { works } from '../src/data/works.js';
 import { site } from '../src/data/site.js';
+import { faq } from '../src/data/faq.js';
 
 // Вторник, 22 декабря 2026, 15:00 в Москве
 const now = new Date('2026-12-22T12:00:00Z');
@@ -83,7 +85,7 @@ test('письмо экранирует разметку и не пускает 
 });
 
 test('статус «открыто» считается по Москве', () => {
-  const at = (iso) => openStatus(site.hours, new Date(iso)).text;
+  const at = (iso) => openStatus({ hours: site.hours }, new Date(iso)).text;
   assert.equal(at('2026-12-22T12:00:00Z'), 'Открыто до 22:00');
   assert.equal(at('2026-12-22T05:00:00Z'), 'Закрыто, откроемся в 10:00');
   assert.equal(at('2026-12-25T19:30:00Z'), 'Закрыто, откроемся завтра в 11:00');
@@ -95,4 +97,64 @@ test('форматирование', () => {
   const f = ['услуга', 'услуги', 'услуг'];
   assert.deepEqual([1, 2, 5, 11, 21, 112].map((n) => plural(n, f)), ['услуга', 'услуги', 'услуг', 'услуг', 'услуга', 'услуг']);
   assert.equal(bindShortWords('<p>Мы на углу</p><script>a < b и c</script>'), '<p>Мы\u00a0на\u00a0углу</p><script>a < b и c</script>');
+});
+
+test('праздники и короткие дни меняют запись и статус', () => {
+  const schedule = { hours: site.hours, special: { '2026-12-31': [10, 16], '2027-01-01': null, '2027-01-02': null } };
+  const at = (iso) => openStatus(schedule, new Date(iso)).text;
+  const eve = new Date('2026-12-30T09:00:00Z');
+  const days = bookingDays(eve, schedule);
+  assert.deepEqual(days.slice(0, 3), ['2026-12-30', '2026-12-31', '2027-01-03']);
+  assert.deepEqual(partHours(parts[1], '2026-12-31', schedule), [13, 16]);
+  assert.equal(partHours(evening, '2026-12-31', schedule), null);
+  assert.equal(partAvailable(evening, '2026-12-31', eve, schedule), false);
+  assert.equal(partHours(morning, '2027-01-01', schedule), null);
+  assert.equal(at('2026-12-31T09:00:00Z'), 'Открыто до 16:00');
+  assert.equal(at('2026-12-31T14:00:00Z'), 'Закрыто, откроемся 3 января в 11:00');
+  assert.equal(at('2027-01-02T09:00:00Z'), 'Закрыто, откроемся завтра в 11:00');
+  assert.deepEqual(specialDays(schedule, eve).map((d) => `${d.title}: ${d.text}`), ['31 декабря: 10:00–16:00', '1 января: закрыто', '2 января: закрыто']);
+  assert.deepEqual(specialDays(schedule, new Date('2027-01-05T09:00:00Z')), []);
+  assert.deepEqual(specialDays({ hours: site.hours }, eve), []);
+});
+
+test('даты в site.special записаны правильно', () => {
+  for (const [date, h] of Object.entries(site.special)) {
+    assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(h === null || (h.length === 2 && h[0] < h[1]), date);
+  }
+});
+
+test('подсказка про комплекс появляется, когда он выгоднее', () => {
+  assert.equal(betterBundle(['cut']), null);
+  assert.equal(betterBundle(['combo']), null);
+  assert.deepEqual(betterBundle(['cut', 'beard', 'gray']), { id: 'combo', title: 'Стрижка и борода', saving: 600 });
+  assert.equal(betterBundle(['kid', 'cut']).id, 'family');
+  const ids = toggleService(['cut', 'beard', 'gray'], 'combo').sort();
+  assert.deepEqual(ids, ['combo', 'gray']);
+  assert.equal(betterBundle(ids), null);
+  // Замена не должна терять то, что входит в комплекс, и оставлять его части
+  for (const s of services.filter((x) => x.includes)) assert.deepEqual(toggleService(s.includes, s.id), [s.id]);
+});
+
+test('услуга внутри комплекса считается выбранной', () => {
+  assert.ok(isCovered(['combo'], 'cut'));
+  assert.ok(isCovered(['cut'], 'cut'));
+  assert.ok(!isCovered(['combo'], 'kid'));
+  assert.ok(!isCovered(['cut'], 'combo'));
+});
+
+test('опечатки в почте замечаем, настоящие адреса не трогаем', () => {
+  const pairs = { 'ivan@gmial.com': 'ivan@gmail.com', 'ivan@gmail.con': 'ivan@gmail.com', 'ivan@gmail': 'ivan@gmail.com', 'ivan@yandex.ry': 'ivan@yandex.ru', 'ivan@mail,ru': 'ivan@mail.ru', 'Ivan@mial.ru': 'Ivan@mail.ru', 'ivan@gmail.ru': 'ivan@gmail.com', 'ivan@mail.ru.': 'ivan@mail.ru' };
+  for (const [typed, fixed] of Object.entries(pairs)) assert.equal(suggestEmail(typed), fixed, typed);
+  for (const email of ['', 'ivan', 'ivan@', '@mail.ru', 'ivan@mail.ru', 'IVAN@Mail.RU', 'ivan@ya.ru', 'ivan@ok.ru', 'ivan@email.com', 'ivan@company.ru', 'ivan@constructor', 'иван@почта.рф', null]) assert.equal(suggestEmail(email), null, String(email));
+});
+
+test('телефон приводится к одному виду', () => {
+  for (const raw of ['89991234567', '+79991234567', '7 999 123 45 67', '9991234567', ' 8 (999) 123-45-67 ']) assert.equal(phone(raw), '+7 999 123-45-67', raw);
+  for (const raw of ['', '+7', '12345', '+375 29 123-45-67', '+1 415 555 0100', '+8613812345678']) assert.equal(phone(raw), raw, raw);
+});
+
+test('ответы на вопросы берут числа из прайса', () => {
+  const text = faq.map((f) => f.a).join(' ');
+  assert.ok(text.includes(duration(60)) && text.includes(duration(90)) && text.includes(rub(600)));
 });

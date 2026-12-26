@@ -1,0 +1,22 @@
+---
+/** Подсказка «комплексом дешевле». Текст подставляет scripts/booking.js, нажатие меняет услуги на комплекс. */
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<div class:list={['tip-place', cls]} aria-live="polite">
+  <button class="tip" type="button" data-tip hidden><span data-tip-text></span><b>Заменить<span class="sr-only" data-tip-name></span></b></button>
+</div>
+
+<style>
+  .tip-place:not(:has(.tip:not([hidden]))) { display: none; }
+  .tip {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; width: 100%; min-height: 48px; padding: 8px 16px;
+    border-radius: var(--radius); box-shadow: inset 0 0 0 1px currentColor; font-size: 14px; line-height: 24px; text-wrap: pretty;
+    transition: transform 0.24s var(--press), background-color 0.24s;
+  }
+  .tip b { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  @media (min-width: 720px) { .tip { font-size: 16px; } }
+  .tip:active { transform: scale(0.98); }
+  @media (hover: hover) { .tip:hover b { text-decoration-thickness: 2px; } }
+  @media (prefers-reduced-motion: no-preference) { .tip { animation: show 0.48s var(--press); } }
+</style>

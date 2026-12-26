@@ -18,10 +18,32 @@ export const describeDate = (date) => {
   return { weekday: WEEK[d.getUTCDay()], weekdayIndex: d.getUTCDay(), day: d.getUTCDate(), month: MONTH[d.getUTCMonth()] };
 };
 
-export const openStatus = (hours, now = new Date()) => {
-  const { weekday, hour } = moscowNow(now);
-  const [from, to] = hours[weekday];
-  if (hour >= from && hour < to) return { open: true, text: `Открыто до ${to}:00` };
-  if (hour < from) return { open: false, text: `Закрыто, откроемся в ${from}:00` };
-  return { open: false, text: `Закрыто, откроемся завтра в ${hours[(weekday + 1) % 7][0]}:00` };
+/** Часы работы в конкретный день: [открытие, закрытие] или null, если выходной. */
+export const hoursOn = ({ hours, special = {} }, date) =>
+  date in special ? special[date] : hours[describeDate(date).weekdayIndex];
+
+export const openStatus = (schedule, now = new Date()) => {
+  const { date, hour } = moscowNow(now);
+  const today = hoursOn(schedule, date);
+  if (today && hour >= today[0] && hour < today[1]) return { open: true, text: `Открыто до ${today[1]}:00` };
+  if (today && hour < today[0]) return { open: false, text: `Закрыто, откроемся в ${today[0]}:00` };
+  for (let n = 1; n <= 31; n++) {
+    const next = addDays(date, n);
+    const day = hoursOn(schedule, next);
+    if (!day) continue;
+    const d = describeDate(next);
+    return { open: false, text: `Закрыто, откроемся ${n === 1 ? 'завтра' : `${d.day} ${d.month}`} в ${day[0]}:00` };
+  }
+  return { open: false, text: 'Закрыто' };
+};
+
+/** Ближайшие дни с особым режимом: их показывает подвал. */
+export const specialDays = ({ special = {} }, now = new Date(), ahead = 14) => {
+  const { date: today } = moscowNow(now);
+  const last = addDays(today, ahead);
+  return Object.keys(special).filter((d) => d >= today && d <= last).sort().map((date) => {
+    const { day, month } = describeDate(date);
+    const h = special[date];
+    return { date, title: `${day} ${month}`, text: h ? `${h[0]}:00–${h[1]}:00` : 'закрыто' };
+  });
 };

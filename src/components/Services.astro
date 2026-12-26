@@ -2,6 +2,7 @@
 import { serviceGroups } from '../data/services.js';
 import { duration, rub } from '../lib/format.js';
 import Icon from './Icon.astro';
+import Tip from './Tip.astro';
 ---
 <section class="services section" id="services" aria-labelledby="services-title">
   <div class="wrap services__grid">
@@ -29,8 +30,9 @@ import Icon from './Icon.astro';
     </div>
 
     <div class="bill" data-bill hidden>
+      <Tip class="bill__tip" />
       <p aria-live="polite" aria-atomic="true"><strong data-bill-price></strong><span data-bill-info></span></p>
-      <a class="btn" href="#booking"><Icon name="calendar" />Записаться</a>
+      <a class="btn" href="#form"><Icon name="calendar" />Записаться</a>
     </div>
   </div>
 </section>
@@ -75,16 +77,19 @@ import Icon from './Icon.astro';
 
   .bill {
     position: sticky; z-index: 5; bottom: 16px; margin-top: 40px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px;
     padding: 16px; background: var(--ink); color: var(--chalk); border-radius: var(--radius);
     transition: opacity 0.4s var(--press), transform 0.64s var(--slide), display 0.4s allow-discrete;
   }
   /* Плашка мягко поднимается от нижнего края и так же уходит */
   .bill[hidden] { opacity: 0; transform: translateY(24px); }
   @starting-style { .bill { opacity: 0; transform: translateY(24px); } }
-  .bill p { display: grid; min-width: 0; }
-  .bill strong { font-size: 24px; line-height: 32px; font-weight: 800; letter-spacing: -0.03em; font-feature-settings: 'tnum'; }
-  .bill span { color: var(--ash); font-size: 14px; }
+  .bill :global(.bill__tip) { grid-column: 1 / -1; }
+  .bill > p { display: grid; min-width: 0; }
+  .bill > p strong { font-size: 24px; line-height: 32px; font-weight: 800; letter-spacing: -0.03em; font-feature-settings: 'tnum'; }
+  .bill > p span { color: var(--ash); font-size: 14px; }
+  /* На телефоне место нужнее цене, чем иконке */
+  @media (max-width: 719px) { .bill > .btn { padding-inline: 16px; } .bill > .btn :global(.icon) { display: none; } }
   @media (prefers-reduced-motion: no-preference) {
     .bill :global(.bump) { animation: bump 0.56s var(--slide); }
   }
@@ -95,8 +100,8 @@ import Icon from './Icon.astro';
     .service__name, .service__price { font-size: 24px; }
     .service__time { grid-column: 3; grid-row: 1; text-align: left; }
     .service__price { grid-column: 4; text-align: right; }
-    .bill { padding: 16px 16px 16px 24px; }
-    .bill span { font-size: 16px; }
+    .bill > p { padding-left: 8px; }
+    .bill > p span { font-size: 16px; }
   }
   @media (min-width: 1200px) {
     .services__grid { display: grid; grid-template-columns: 5fr 7fr; column-gap: 64px; }

@@ -11,13 +11,19 @@ const nav = [
   ['Мастера', '#masters'],
   ['Услуги и цены', '#services'],
   ['Запись', '#booking'],
+  ['Вопросы', '#faq'],
   ['Как добраться', '#route'],
 ];
+// В шапке на компьютере «Запись» уже стоит кнопкой
+const bar = nav.filter(([, href]) => href !== '#booking').map(([label, href]) => [label === 'Услуги и цены' ? 'Цены' : label, href]);
 ---
 <header class:list={['header', home && 'header--home load']} data-header>
   <a class="brand" href={home ? '#top' : '/'} aria-label="Вихор, на главную">
     <Wordmark class="mark" />
   </a>
+  <nav class="header__nav" aria-label="Разделы">
+    {bar.map(([label, href]) => <a href={base + href} data-nav>{label}</a>)}
+  </nav>
   <div class="header__side">
     <a class="header__phone link" href={site.phone.href}>{site.phone.label}</a>
     <a class="btn header__book" href={`${base}#booking`}><Icon name="calendar" />Записаться</a>
@@ -42,7 +48,7 @@ const nav = [
           ))}
         </ul>
       </nav>
-      <div class="menu__foot menu__item" style="--i:5">
+      <div class="menu__foot menu__item" style="--i:6">
         <div class="pair">
           <a class="btn" href={site.phone.href}><Icon name="phone" />Позвонить</a>
           <a class="btn btn--quiet" href={`${base}#route`} data-menu-link><Icon name="pin" />Маршрут</a>
@@ -62,9 +68,10 @@ const nav = [
     transition: transform 0.56s var(--slide), background-color 0.32s;
   }
   .header:global(.is-solid) { background: var(--ink); }
-  .header:global(.is-hidden):not(:focus-within) { transform: translateY(-100%); }
+  /* Не focus-within: после закрытия меню фокус остаётся на его кнопке, и шапка больше не пряталась */
+  .header:global(.is-hidden):not(:has(:focus-visible)) { transform: translateY(-100%); }
 
-  .brand { display: block; width: 160px; padding-block: 8px; }
+  .brand { flex: none; display: block; width: 128px; padding-block: 8px; }
   .brand :global(.wordmark__ch) { transition: transform 0.56s var(--slide), opacity 0.24s; }
   .brand :global(.wordmark__o) { color: var(--accent); }
   /* Пока на экране большой логотип, в шапке стоит один завиток. Дальше он едет на место буквы «О», а остальные опускаются к нему */
@@ -77,7 +84,23 @@ const nav = [
 
   .header__side { display: flex; align-items: center; gap: 8px; }
   .header__phone { display: none; margin-right: 16px; font-weight: 600; font-feature-settings: 'tnum'; }
-  .header__book { display: none; min-height: 48px; padding-block: 8px; }
+  .header__book { min-height: 48px; padding: 8px 16px; }
+  .header__book :global(.icon) { display: none; }
+  /* На телефоне кнопка записи приходит в шапку, когда такая же кнопка первого экрана ушла вверх */
+  @media (max-width: 719px) {
+    .header__book { transition: opacity 0.32s, transform 0.56s var(--slide), visibility 0s; }
+    .header--home:not(:global(.is-past)) .header__book { opacity: 0; visibility: hidden; transform: translateY(-16px); transition-delay: 0s, 0s, 0.32s; }
+  }
+  @media (max-width: 359px) { .header__book { display: none; } }
+
+  .header__nav { display: none; gap: 8px; margin-inline: 40px auto; font-weight: 600; }
+  .header__nav a { position: relative; padding: 12px; transition: color 0.24s; }
+  .header__nav a::after {
+    content: ''; position: absolute; inset: auto 12px 8px; height: 2px; background: var(--accent);
+    transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.4s var(--slide);
+  }
+  .header__nav a[aria-current]::after { transform: none; transform-origin: 0 50%; }
+  @media (hover: hover) { .header__nav a:hover { color: var(--accent); } }
 
   /* ---------- Меню ----------
      overflow: clip, а не hidden. Панель стартует за правым краем, и браузер прокручивал диалог вбок,
@@ -124,15 +147,26 @@ const nav = [
     .menu__list a:hover span { transform: translateX(8px); }
     .menu__list a:hover :global(.icon) { transform: translateX(-8px); }
   }
+  @media (max-height: 760px) { .menu__list a { padding-block: 8px; } }
   .menu__foot { margin-top: auto; padding-top: 24px; color: var(--ash); }
   .menu__foot .pair { margin-bottom: 24px; }
   .menu__social { display: flex; gap: 24px; margin-top: 16px; color: var(--chalk); }
 
   @media (min-width: 480px) { .menu__panel { width: 448px; } }
-  @media (min-width: 720px) { .header__book { display: inline-flex; } }
+  @media (min-width: 720px) {
+    .brand { width: 160px; }
+    .header__book { padding-inline: 24px; }
+    .header__book :global(.icon) { display: block; }
+  }
   @media (min-width: 1024px) {
     .header__phone { display: block; }
     .menu__panel { width: 560px; }
     .menu__list a { font-size: 48px; line-height: 56px; }
   }
+  /* Все разделы видны в шапке, меню не нужно */
+  @media (min-width: 1200px) {
+    .header__nav { display: flex; }
+    .header__side > .tile { display: none; }
+  }
+  @media (min-width: 1200px) and (max-width: 1319px) { .header__nav { gap: 0; margin-left: 24px; } }
 </style>

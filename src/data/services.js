@@ -1,4 +1,7 @@
-/** excludes: услуги, которые входят в эту или заменяются ею. */
+/**
+ * excludes: услуги, которые входят в эту или заменяются ею.
+ * includes: из чего состоит комплекс. По этому списку сайт подсказывает, когда вместе выходит дешевле.
+ */
 export const serviceGroups = [
   {
     title: 'Волосы',
@@ -21,8 +24,8 @@ export const serviceGroups = [
   {
     title: 'Вместе дешевле',
     items: [
-      { id: 'combo', title: 'Стрижка и борода', note: 'Вместо 5 400 ₽ по отдельности', minutes: 90, price: 4800, excludes: ['cut', 'clipper', 'long', 'beard', 'shave'] },
-      { id: 'family', title: 'Отец и сын', note: 'Две стрижки подряд у одного мастера', minutes: 105, price: 5000, excludes: ['cut', 'kid'] },
+      { id: 'combo', title: 'Стрижка и борода', note: 'Вместо 5 400 ₽ по отдельности', minutes: 90, price: 4800, excludes: ['cut', 'clipper', 'long', 'beard', 'shave'], includes: ['cut', 'beard'] },
+      { id: 'family', title: 'Отец и сын', note: 'Две стрижки подряд у одного мастера', minutes: 105, price: 5000, excludes: ['cut', 'kid'], includes: ['cut', 'kid'] },
     ],
   },
 ];

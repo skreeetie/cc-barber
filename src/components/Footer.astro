@@ -28,6 +28,7 @@ const year = new Date().getFullYear();
             {order.map((d) => <tr data-weekday={d}><th scope="row">{names[d]}</th><td>{site.hours[d][0]}:00–{site.hours[d][1]}:00</td></tr>)}
           </tbody>
         </table>
+        <p class="footer__special" data-special-days hidden></p>
       </div>
       <div class="footer__more" data-fall style="--i:2">
         <h2>Мы в сети</h2>
@@ -56,6 +57,7 @@ const year = new Date().getFullYear();
   address p { color: var(--ash); }
   .footer__status { font-size: 24px; line-height: 40px; font-weight: 800; letter-spacing: -0.03em; }
   .footer__status:empty { display: none; }
+  .footer__special { margin-top: 16px; font-weight: 700; color: var(--accent); }
   table { width: 100%; max-width: 400px; margin-top: 8px; border-collapse: collapse; }
   th { text-align: left; font-weight: 400; }
   td { text-align: right; }

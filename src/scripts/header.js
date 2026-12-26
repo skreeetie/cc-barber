@@ -16,6 +16,14 @@ export const initHeader = () => {
   };
   addEventListener('scroll', update, { passive: true });
   update();
+
+  // Подсвечиваем в шапке раздел, который сейчас занимает середину экрана
+  const links = new Map($$('[data-nav]', header).map((a) => [a.hash.slice(1), a]).filter(([id]) => document.getElementById(id)));
+  const spy = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+    if (isIntersecting) links.get(target.id).setAttribute('aria-current', 'true');
+    else links.get(target.id).removeAttribute('aria-current');
+  }), { rootMargin: '-45% 0px -55% 0px' });
+  links.forEach((_, id) => spy.observe(document.getElementById(id)));
 };
 
 export const initMenu = () => {
@@ -59,6 +67,9 @@ export const initMenu = () => {
       e.preventDefault();
       close(() => {
         history.pushState(null, '', a.hash);
+        // Фокус уходит вслед за прокруткой: следующий Tab продолжит с этого раздела, а не с шапки
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
         target.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
       });
     }),
